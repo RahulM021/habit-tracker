@@ -1,6 +1,6 @@
 // Lets the app open with no internet connection.
 // Bump VERSION whenever you change index.html so phones pick up the new copy.
-const VERSION = 'habits-v4';
+const VERSION = 'habits-v5';
 const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

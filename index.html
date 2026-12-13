@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My habits</title>
-<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A progress page shows a month calendar of dots for every habit. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
+<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A progress page shows a month calendar of dots for every habit, or a whole year of dots like a contribution graph. Optional sync with a private code keeps phone and laptop in step. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
 <meta name="theme-color" content="#d4f54a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -135,6 +135,22 @@ main{padding-top:24px;padding-bottom:48px}
 .cal .dot.dn svg{opacity:1}
 .cal .dot.fut{opacity:.25}
 .pc.all .dot{color:var(--bg)}
+.seg.sm{margin:0;width:170px;padding:3px}.seg.sm button{min-height:38px;font-size:14px}
+.yw{overflow-x:auto;padding-bottom:4px;--ys:11px}
+.yr{width:max-content}
+.ym,.yg{display:grid;grid-auto-columns:var(--ys);column-gap:3px}
+.ym{height:20px;font-size:13px;color:var(--mut)}
+.ym span{grid-row:1;white-space:nowrap}
+.yg{grid-template-rows:repeat(7,var(--ys));grid-auto-flow:column;row-gap:3px}
+.yg i{display:block;border-radius:50%;background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.pc .yg i{background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.yg i.d{background:var(--c)}
+.yg i.p{background:color-mix(in srgb,var(--c) 50%,var(--bg))}
+.yg i.o{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,var(--bg))}
+.yg i.f{background:transparent}
+.yg i.n{outline:2px solid var(--ink);outline-offset:1px}
+.yg b{display:block}
+@media(min-width:700px){.pcs.y{grid-template-columns:1fr}.yw{--ys:10px}}
 .keys{color:var(--mut);font-size:13px;margin-top:18px;display:none}
 @media(hover:hover) and (min-width:960px){.keys{display:block}}
 </style>
@@ -147,8 +163,8 @@ main{padding-top:24px;padding-bottom:48px}
   <p class="keys">Shortcuts: N new habit · 1–9 tick today · ← → change week</p>
 </section>
 <section id="vProg" aria-labelledby="hProg" hidden>
-  <div class="vh"><h2 id="hProg">Progress</h2><p>Up to today</p></div>
-  <div class="wn"><button class="ib" data-act="mprev" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="mLbl"></b><button class="ib" data-act="mnext" id="mnext" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="now" id="mback" data-act="mback" hidden>This month</button></div>
+  <div class="vh"><h2 id="hProg">Progress</h2><div class="seg sm" role="tablist" aria-label="Show"><button role="tab" data-act="pmode" data-v="month" id="pmM" class="on" aria-selected="true">Month</button><button role="tab" data-act="pmode" data-v="year" id="pmY" aria-selected="false">Year</button></div></div>
+  <div class="wn"><button class="ib" data-act="mprev" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="mLbl"></b><button class="ib" data-act="mnext" id="mnext" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="now" id="mback" data-act="mback" hidden>This month</button></div>
   <div id="prog"></div>
 </section>
 
@@ -177,6 +193,7 @@ textarea{min-height:76px;resize:vertical}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .acts .sp{margin-left:auto}
+.code{display:block;font:700 clamp(18px,5vw,22px)/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere}
 .err{color:var(--hot);font-size:14px;margin:6px 0 0;min-height:1em}
 .ds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ds div{background:var(--card);border-radius:14px;padding:12px}
@@ -227,8 +244,8 @@ const I={
  x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
-let S={habits:{},settings:{name:'',weekStart:1}};
-let sel=today(), wkOff=0, mOff=0, view='today', mode='loading', loaded=false, col=null, sheet=null, D=null, F=null, undoFn=null, timer=null, stale=false;
+let S={habits:{},deleted:{},settings:{name:'',weekStart:1}};
+let sel=today(), wkOff=0, mOff=0, yOff=0, pmode='month', view='today', loaded=false, sheet=null, D=null, F=null, undoFn=null, stale=false;
 const LS='myhabits.v1';
 
 /* ---------- data helpers ---------- */
@@ -248,11 +265,13 @@ function norm(x,id){
   h.created=/^\d{4}-\d\d-\d\d$/.test(x.created)?x.created:key(today());
   h.archived=!!x.archived;
   h.order=num(x.order,0,-1e9);
-  h.log={};
+  h.mt=num(x.mt,0);
+  h.log={};h.lt={};
   if(x.log&&typeof x.log==='object')for(const k in x.log){if(/^\d{4}-\d\d-\d\d$/.test(k)){const v=Number(x.log[k]);if(Number.isFinite(v))h.log[k]=v}}
+  if(x.lt&&typeof x.lt==='object')for(const k in x.lt){const v=Number(x.lt[k]);if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isFinite(v)&&v>0)h.lt[k]=v}
   return h;
 }
-const active=()=>Object.values(S.habits).filter(h=>!h.archived).sort((a,b)=>a.order-b.order||a.created.localeCompare(b.created));
+const active=()=>Object.values(S.habits).filter(h=>!h.archived).sort((a,b)=>a.order-b.order||a.created.localeCompare(b.created)||a.id.localeCompare(b.id));
 const val=(h,k)=>h.log[k]||0;
 const isSkip=(h,k)=>h.log[k]===-1;
 const isDone=(h,k)=>{const v=val(h,k);return h.kind==='count'?v>=h.target:v>0};
@@ -281,22 +300,16 @@ function schedText(h){
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 /* ---------- saving ---------- */
-const queue={};
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function write(id,fn){
-  if(mode!=='cloud'){saveLocal();return}
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>fn(col.doc(id))).catch(e=>{
-    toast(e&&e.code==='quota_exceeded'?'Storage is full. Archive or delete old habits to make room.':"Couldn't save that change. Check your connection and try again.");
-  });
-}
-const putHabit=h=>write(h.id,r=>r.set(JSON.parse(JSON.stringify(h))));
-const patch=(h,data)=>write(h.id,r=>r.update(data));
+function write(){saveLocal();scheduleSync()}
+const putHabit=()=>write();
+const patch=()=>write();
 
 function setVal(h,k,v){
   if(k>key(today()))return;
   const t=key(today()),before=dayStat(parse(k));
-  h.log={...h.log,[k]:v};
-  patch(h,{log:{[k]:v}});
+  h.log={...h.log,[k]:v};h.lt={...h.lt,[k]:Date.now()};
+  patch(h);
   render();
   const after=dayStat(parse(k));
   if(k===t&&after.n&&after.done===after.n&&before.done<before.n){
@@ -324,9 +337,12 @@ function cal(m0,cell){
 }
 function renderProg(){
   const el=$('#prog');if(!el||view!=='prog')return;
+  $('#pmM').classList.toggle('on',pmode==='month');$('#pmY').classList.toggle('on',pmode==='year');
+  $('#pmM').setAttribute('aria-selected',pmode==='month');$('#pmY').setAttribute('aria-selected',pmode==='year');
+  if(pmode==='year')return renderYear(el);
   const t=today(),tk=key(t),m0=new Date(t.getFullYear(),t.getMonth()-mOff,1);
   $('#mLbl').textContent=fmt(m0,{month:'long',year:'numeric'});
-  $('#mback').hidden=mOff===0;$('#mnext').disabled=mOff===0;
+  $('#mback').textContent='This month';$('#mback').hidden=mOff===0;$('#mnext').disabled=mOff===0;
   if(!loaded){el.innerHTML='';return}
   const hs=active();
   if(!hs.length){el.innerHTML='<div class="empty">Add a habit and start filling in dots. Your progress shows up here.</div>';return}
@@ -344,6 +360,38 @@ function renderProg(){
     return `<div class="pc" style="--c:${h.color}"><h3>${esc(h.name)}</h3><p class="meta">${md} of ${ms} ${ms===1?'day':'days'} · streak ${curStreak(h)} · best ${bestStreak(h)}</p>`+
       cal(m0,d=>{const k=key(d),p=Math.round(frac(h,k)*100),x=isDone(h,k);return dotFor(d,p,x,!sched(h,d)&&!p,`${esc(h.name)}, ${fmt(d,{day:'numeric',month:'short'})}: ${x?'done':p?'partly done':'not done'}`)})+`</div>`}).join('')+'</div>';
   el.innerHTML=html;
+}
+
+function yearGrid(Y,cell){
+  const y0=new Date(Y,0,1),y1=new Date(Y,11,31),s0=weekStart(y0),day=864e5;
+  const weeks=Math.ceil((Math.round((y1-s0)/day)+1)/7);
+  let ms='',cs='';
+  for(let m=0;m<12;m++){const f=new Date(Y,m,1);ms+=`<span style="grid-column:${Math.floor(Math.round((f-s0)/day)/7)+1}">${fmt(f,{month:'short'})}</span>`}
+  for(let i=0;i<weeks*7;i++){const d=add(s0,i);cs+=d<y0||d>y1?'<b></b>':cell(d)}
+  return `<div class="yw"><div class="yr"><div class="ym">${ms}</div><div class="yg">${cs}</div></div></div>`;
+}
+function renderYear(el){
+  const t=today(),tk=key(t),Y=t.getFullYear()-yOff,y0=new Date(Y,0,1),y1=new Date(Y,11,31);
+  $('#mLbl').textContent=String(Y);
+  $('#mback').textContent='This year';$('#mback').hidden=yOff===0;$('#mnext').disabled=yOff===0;
+  if(!loaded){el.innerHTML='';return}
+  const hs=active();
+  if(!hs.length){el.innerHTML='<div class="empty">Add a habit and start filling in dots. Your year shows up here.</div>';return}
+  let sc=0,dn=0,perf=0,tot=0;
+  for(let d=new Date(y0);d<=y1&&d<=t;d=add(d,1)){const st=dayStat(d);if(+d===+t&&st.done<st.n)sc+=st.done;else sc+=st.n;dn+=st.done;if(st.n&&st.done===st.n)perf++}
+  for(const h of hs)for(const k in h.log)if(k.startsWith(Y+'-')&&isDone(h,k))tot++;
+  const lbl=d=>fmt(d,{day:'numeric',month:'short'});
+  let html=`<div class="pf"><div><b>${sc?Math.round(dn/sc*100)+'%':'–'}</b><span>done in ${Y}</span></div><div><b>${perf}</b><span>perfect ${perf===1?'day':'days'}</span></div><div><b>${tot.toLocaleString()}</b><span>dots filled</span></div></div>`;
+  html+=`<div class="pc all" style="--c:var(--ink)"><h3>All habits</h3><p class="meta">Darker dots mean more habits done that day</p>`+
+    yearGrid(Y,d=>{const k=key(d);if(d>t)return '<i class="f"></i>';const st=dayStat(d),p=st.n?st.done/st.n:0;
+      return `<i class="${k===tk?'n':''}" title="${lbl(d)}: ${st.done} of ${st.n}" style="${p?`background:color-mix(in srgb,var(--ink) ${Math.round(25+p*75)}%,var(--card))`:''}"></i>`})+`</div>`;
+  html+='<div class="pcs y">'+hs.map(h=>{
+    let n=0;for(const k in h.log)if(k.startsWith(Y+'-')&&isDone(h,k))n++;
+    return `<div class="pc" style="--c:${h.color}"><h3>${esc(h.name)}</h3><p class="meta">${plural(n,'day')} done in ${Y} · best streak ${bestStreak(h)}</p>`+
+      yearGrid(Y,d=>{const k=key(d);if(d>t)return '<i class="f"></i>';const x=isDone(h,k),p=frac(h,k);
+        const c=x?'d':p?'p':!sched(h,d)?'o':'';return `<i class="${c}${k===tk?' n':''}" title="${esc(h.name)}, ${lbl(d)}: ${x?'done':p?'partly done':'not done'}"></i>`})+`</div>`}).join('')+'</div>';
+  el.innerHTML=html;
+  if(yOff===0)for(const w of el.querySelectorAll('.yw'))w.scrollLeft=w.scrollWidth;
 }
 
 function renderHero(){
@@ -464,13 +512,13 @@ function saveEditor(){
   if(!F.days.length){$('#eErr').textContent='Pick at least one day.';return}
   const data={name,kind:F.kind,target:Math.max(1,Math.round(+$('#eTarget').value||1)),unit:$('#eUnit').value.trim().slice(0,20),step:Math.max(1,Math.round(+$('#eStep').value||1)),days:F.days.slice().sort(),part:F.part,color:F.color,note:$('#eNote').value.trim().slice(0,300)};
   if(F.id&&S.habits[F.id]){
-    const h=S.habits[F.id];Object.assign(h,data);patch(h,data);closeSheet();render();toast('Saved');
+    const h=S.habits[F.id];Object.assign(h,data,{mt:Date.now()});patch(h);closeSheet();render();toast('Saved');
   }else{createHabit(data);closeSheet();toast(`Added “${name}”`)}
 }
 function createHabit(data){
   const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const ord=Math.max(0,...Object.values(S.habits).map(h=>h.order))+1;
-  const h=norm({...data,created:key(today()),archived:false,order:ord,log:{}},id);
+  const h=norm({...data,mt:Date.now(),created:key(today()),archived:false,order:ord,log:{}},id);
   S.habits[id]=h;putHabit(h);render();return h;
 }
 
@@ -478,16 +526,31 @@ function openSettings(){
   openSheet(`<div><div class="shh"><h2>Settings</h2><button class="ib" data-act="close" aria-label="Close">${I.x}</button></div>
    <label class="f"><span>Your first name (for the greeting)</span><input id="sName" maxlength="30" autocomplete="given-name"></label>
    <div class="f"><span class="lab">Week starts on</span><div class="chips" id="sWeek"></div></div>
-   <p class="note">${mode==='cloud'?'Your habits are saved privately to your account and sync to every device where you open this page: phone, tablet or laptop.':'Your habits are saved on this device, in this browser. To move them to another phone or computer, copy a backup here and restore it there.'}</p>
+   <h3 class="gh">Sync between devices</h3>
+   <div id="sSync"></div>
    <h3 class="gh">Backup</h3>
    <div class="rowb"><button class="btn ghost" data-act="s-copy">Copy backup</button><span class="meta">Copies all your habits and history as text.</span></div>
    <label class="f"><span>Restore from a backup</span><textarea id="sImp" placeholder="Paste a backup here"></textarea></label>
    <div class="rowb"><button class="btn ghost" data-act="s-restore">Restore</button></div><p class="err" id="sErr"></p>
    <div class="acts"><button class="btn sp" data-act="s-save">Done</button></div></div>`,'settings');
-  $('#sName').value=S.settings.name||'';paintWeek();
+  $('#sName').value=S.settings.name||'';paintWeek();paintSync();
+}
+function paintSync(){
+  const el=$('#sSync');if(!el)return;
+  if(!syncKey){
+    el.innerHTML=`<p class="meta">Use one sync code on your phone and laptop and your habits stay the same on both. Your data is also kept safe online.</p>
+     <div class="rowb"><button class="btn" data-act="sync-new">Turn on sync</button></div>
+     <label class="f"><span>Already turned it on on another device? Enter that code</span><input id="sCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK-MNPQR-STVWX"></label>
+     <div class="rowb"><button class="btn ghost" data-act="sync-join">Connect</button></div><p class="err" id="sSyncErr"></p>`;
+    return;
+  }
+  el.innerHTML=`<div class="note"><p style="margin:0 0 6px">Sync is on${lastSync?' · last synced '+esc(new Date(lastSync).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}. On your other device, open Settings and enter this code:</p><b class="code" id="sKey"></b></div>
+   <div class="rowb"><button class="btn ghost" data-act="sync-copy">Copy code</button><button class="btn ghost" data-act="sync-now">Sync now</button><button class="btn ghost" data-act="sync-off">Turn off on this device</button></div>
+   <p class="meta">Keep this code private. Anyone who has it can see and change your habits.</p>`;
+  $('#sKey').textContent=syncKey;
 }
 function paintWeek(){const w=Number(S.settings.weekStart)||0;$('#sWeek').innerHTML=[[1,'Monday'],[0,'Sunday'],[6,'Saturday']].map(([v,l])=>`<button class="chip${w===v?' on':''}" data-act="s-week" data-v="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}
-function saveSettings(){S.settings={...S.settings,name:$('#sName').value.trim().slice(0,30)};write('settings',r=>r.set({...S.settings}));render()}
+function saveSettings(){const nm=$('#sName')?$('#sName').value.trim().slice(0,30):S.settings.name;S.settings={...S.settings,name:nm,st:Date.now()};write();render()}
 
 /* ---------- toast ---------- */
 let tt;
@@ -511,9 +574,10 @@ document.addEventListener('click',e=>{
     case 'wnext':wkOff=Math.max(0,wkOff-1);render();break;
     case 'back':wkOff=0;render();break;
     case 'view':setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='prog'?'#progress':location.pathname)}catch(_){location.hash=b.dataset.v==='prog'?'progress':''}break;
-    case 'mprev':mOff++;renderProg();break;
-    case 'mnext':mOff=Math.max(0,mOff-1);renderProg();break;
-    case 'mback':mOff=0;renderProg();break;
+    case 'mprev':if(pmode==='year')yOff++;else mOff++;renderProg();break;
+    case 'mnext':if(pmode==='year')yOff=Math.max(0,yOff-1);else mOff=Math.max(0,mOff-1);renderProg();break;
+    case 'mback':yOff=0;mOff=0;renderProg();break;
+    case 'pmode':pmode=b.dataset.v==='year'?'year':'month';renderProg();break;
     case 'new':openEditor();break;
     case 'settings':openSettings();break;
     case 'preset':{const p=PRESETS[+b.dataset.i];createHabit({...p,days:p.days||ALL});toast(`Added “${p.name}”`);break}
@@ -528,16 +592,17 @@ document.addEventListener('click',e=>{
     case 'd-edit':if(h){const x=h;closeSheet();openEditor(x)}break;
     case 'd-del':$('#dConfirm').innerHTML=`<div class="conf"><p>Delete “${esc(h.name)}” and all ${plural(total(h),'check-in')}?</p><div class="rowb"><button class="btn hot" data-act="d-delyes">Delete habit</button><button class="btn ghost" data-act="d-delno">Keep it</button></div></div>`;break;
     case 'd-delno':$('#dConfirm').innerHTML='';break;
-    case 'd-delyes':if(h){const x=JSON.parse(JSON.stringify(h));delete S.habits[h.id];write(h.id,r=>r.delete());closeSheet();render();toast(`Deleted “${x.name}”`,()=>{const y=norm(x,x.id);S.habits[y.id]=y;putHabit(y);render()})}break;
+    case 'd-delyes':if(h){const x=JSON.parse(JSON.stringify(h));delete S.habits[h.id];S.deleted={...S.deleted,[h.id]:Date.now()};write();closeSheet();render();toast(`Deleted “${x.name}”`,()=>{x.mt=Date.now();const y=norm(x,x.id);S.habits[y.id]=y;putHabit(y);render()})}break;
     case 'd-set':if(h){const v=Math.round(+$('#dVal').value);if(Number.isFinite(v)&&v>=0)setVal(h,k,v)}break;
     case 's-week':S.settings.weekStart=+b.dataset.v;paintWeek();saveSettings();break;
     case 's-save':saveSettings();closeSheet();break;
-    case 's-copy':{const txt=JSON.stringify({app:'my-habits',v:1,exported:key(today()),settings:S.settings,habits:Object.values(S.habits)});
+    case 's-copy':{const txt=JSON.stringify({app:'my-habits',v:2,exported:key(today()),settings:S.settings,habits:Object.values(S.habits)});
       navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>{$('#sImp').value=txt;$('#sImp').select();toast('Select-all and copy the text in the box.')})||($('#sImp').value=txt);break}
     case 's-restore':{let j;try{j=JSON.parse($('#sImp').value)}catch(_){}
       if(!j||!Array.isArray(j.habits)){$('#sErr').textContent="That doesn't look like a My habits backup.";break}
-      let n=0;for(const x of j.habits.slice(0,200)){if(!x||!/^h[a-z0-9]{4,30}$/.test(x.id))continue;const y=norm(x,x.id);S.habits[y.id]=y;putHabit(y);n++}
-      if(j.settings){S.settings={name:String(j.settings.name||'').slice(0,30),weekStart:[0,1,6].includes(+j.settings.weekStart)?+j.settings.weekStart:1};write('settings',r=>r.set({...S.settings}))}
+      let n=0;for(const x of j.habits.slice(0,200)){if(!x||!/^h[a-z0-9]{4,30}$/.test(x.id))continue;const y=norm({...x,mt:Date.now()},x.id);S.habits[y.id]=y;n++}
+      if(j.settings){S.settings={name:String(j.settings.name||'').slice(0,30),weekStart:[0,1,6].includes(+j.settings.weekStart)?+j.settings.weekStart:1,st:Date.now()}}
+      write();
       closeSheet();render();toast(`Restored ${plural(n,'habit')}`);break}
   }
 });
@@ -553,30 +618,93 @@ document.addEventListener('keydown',e=>{
 let lastDay=key(today());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key(today())!==lastDay){lastDay=key(today());render()}});
 
-/* ---------- sync status + boot ---------- */
+/* ---------- sync ---------- */
+function mergeState(a,b){
+  a=a||{};b=b||{};
+  const out={habits:{},deleted:{},settings:{}};
+  const da=a.deleted||{},db=b.deleted||{};
+  for(const id of new Set([...Object.keys(da),...Object.keys(db)]))out.deleted[id]=Math.max(+da[id]||0,+db[id]||0);
+  const ha=a.habits||{},hb=b.habits||{};
+  for(const id of new Set([...Object.keys(ha),...Object.keys(hb)])){
+    const x=ha[id],y=hb[id];let h;
+    if(x&&y){
+      h={...((+y.mt||0)>(+x.mt||0)?y:x),log:{},lt:{}};
+      const xl=x.log||{},yl=y.log||{},xt=x.lt||{},yt=y.lt||{};
+      for(const k of new Set([...Object.keys(xl),...Object.keys(yl),...Object.keys(xt),...Object.keys(yt)])){
+        const tx=+xt[k]||0,ty=+yt[k]||0;
+        const useY=ty>tx||(ty===tx&&!(k in xl)&&(k in yl));
+        const L=useY?yl:xl,T=useY?yt:xt;
+        if(k in L)h.log[k]=L[k];
+        if(T[k])h.lt[k]=+T[k];
+      }
+    }else h={...(x||y)};
+    const last=Math.max(+h.mt||0,...Object.values(h.lt||{}).map(Number).filter(Number.isFinite),0);
+    if(out.deleted[id]&&out.deleted[id]>=last)continue;
+    out.habits[id]=h;
+  }
+  const sa=a.settings||{},sb=b.settings||{};
+  out.settings=(+sb.st||0)>(+sa.st||0)?{...sb}:{...sa};
+  return out;
+}
+
+const SK='myhabits.sync';
+let syncKey='',syncBusy=false,syncAgain=false,syncT=null,lastSync=0;
+try{syncKey=localStorage.getItem(SK)||''}catch(e){}
 function setSync(s,t){const p=$('#sync');p.dataset.s=s;p.textContent=t}
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
+function payload(){return {habits:S.habits,deleted:S.deleted||{},settings:S.settings}}
+function applyState(j){
+  const m=mergeState(payload(),j||{}),hs={};
+  for(const id in m.habits){const h=m.habits[id];if(h&&typeof h==='object')hs[id]=norm(h,id)}
+  S.habits=hs;S.deleted=m.deleted;
+  const st=m.settings||{};S.settings={name:String(st.name||'').slice(0,30),weekStart:[0,1,6].includes(+st.weekStart)?+st.weekStart:1,st:+st.st||0};
+  saveLocal();
+}
+function scheduleSync(ms=1200){if(!syncKey)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+async function syncNow(){
+  if(!syncKey)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;setSync('','Syncing…');
+  try{
+    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-sync-key':syncKey},body:JSON.stringify(payload())});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json(),before=JSON.stringify(payload());
+    applyState(j);lastSync=Date.now();setSync('ok','Synced');
+    if(JSON.stringify(payload())!==before)render();
+  }catch(e){setSync('warn',navigator.onLine===false?'Offline':'Sync paused')}
+  syncBusy=false;
+  if(sheet==='settings')paintSync();
+  if(syncAgain){syncAgain=false;scheduleSync(300)}
+}
+function newCode(){
+  const A='ABCDEFGHJKMNPQRSTVWXYZ23456789',r=new Uint32Array(20);crypto.getRandomValues(r);
+  return [...r].map(n=>A[n%A.length]).join('').replace(/(.{5})(?=.)/g,'$1-');
+}
+function useCode(c){syncKey=c;try{c?localStorage.setItem(SK,c):localStorage.removeItem(SK)}catch(e){}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act^="sync-"]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='sync-new'){useCode(newCode());paintSync();syncNow();toast('Sync is on. Enter the code on your other device.')}
+  else if(a==='sync-join'){
+    const v=($('#sCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(v.length!==20){$('#sSyncErr').textContent='That code should have 20 letters and numbers.';return}
+    useCode(v.replace(/(.{5})(?=.)/g,'$1-'));paintSync();syncNow();toast('Connected. Your habits from both devices are being combined.');
+  }
+  else if(a==='sync-copy'){navigator.clipboard?.writeText(syncKey).then(()=>toast('Code copied'),()=>toast('Copy failed. Select the code and copy it.'))}
+  else if(a==='sync-now'){syncNow()}
+  else if(a==='sync-off'){useCode('');clearTimeout(syncT);setSync('','Saved on this device');paintSync();toast('Sync turned off on this device. Your habits stay here.')}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncKey&&Date.now()-lastSync>10000)syncNow()});
+window.addEventListener('online',()=>syncNow());
+setInterval(()=>{if(!document.hidden&&syncKey)syncNow()},60000);
+
+/* ---------- boot ---------- */
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
 if(location.hash==='#progress')setView('prog');
 window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
+loadLocal();loaded=true;
+setSync('',syncKey?'Syncing…':'Saved on this device');
 render();
-(async()=>{
-  timer=setTimeout(()=>{if(!loaded){stale=true;setSync('warn','Not connected');render()}},10000);
-  let db=null,uid=null;
-  try{if(window.claude&&window.claude.use){db=await window.claude.use('db');const u=await window.claude.use('user');uid=u?await u.id():null}}catch(e){}
-  if(db&&uid){
-    mode='cloud';col=db.collection('data/users/'+uid);
-    col.onSnapshot(snap=>{
-      const hs={};let st=null;
-      for(const d of snap.docs){const x=d.data();if(!x)continue;if(d.id==='settings')st=x;else if(d.id[0]==='h')hs[d.id]=norm(x,d.id)}
-      S.habits=hs;if(st)S.settings={name:String(st.name||'').slice(0,30),weekStart:[0,1,6].includes(+st.weekStart)?+st.weekStart:1};
-      if(!snap.metadata.fromCache){loaded=true;stale=false;clearTimeout(timer);setSync('ok','Synced')}
-      else if(Object.keys(hs).length){loaded=true}
-      render();
-    },err=>{clearTimeout(timer);loaded=true;setSync('warn','Offline');render();toast("Lost the connection to your saved habits. Reload the page to reconnect.")});
-  }else{
-    mode='local';clearTimeout(timer);loadLocal();loaded=true;setSync('','Saved on this device');render();
-  }
-})();
+if(syncKey)syncNow();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
