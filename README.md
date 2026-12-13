@@ -9,13 +9,14 @@ A simple personal habit tracker. One HTML file, no build step, no accounts.
 - Count habits too, like "8 glasses of water"
 - Works offline and installs on your phone's home screen
 
-## Sign in and sync
+## Sync between phone and laptop
 
-Tap **Sign in** (top right) and sign in with Clerk. Do the same on your other devices with the same account, and your habits stay in sync and backed up. Without signing in, the app still works and saves on that device only.
+1. On your phone: **Settings → Turn on sync**. You get a code like `ABCDE-FGHJK-MNPQR-STVWX`.
+2. On your laptop: **Settings → enter that code → Connect**.
 
-Sign-in uses the Clerk app "My habits" (development instance). The server checks each request's Clerk session token (`api/_auth.js`) and stores each account's data in a private Vercel Blob.
+Both devices now share the same habits. Changes sync within a few seconds, and when the app is opened. It works offline too and catches up when you're back online. Keep the code private: anyone who has it can see and change your habits.
 
-**Delete all data:** Settings → Delete all data. When signed in, this also clears your account and your other signed-in devices.
+**Delete all data:** Settings → Delete all data. With sync on, this also clears your other synced devices and the online copy.
 
 Without sync, your data stays in that browser only. **Settings → Copy backup** saves a copy either way.
 
@@ -36,8 +37,7 @@ It then opens full-screen like a normal app, even without internet.
 | `index.html` | The whole app |
 | `manifest.json` | App name, colours and icons for installing |
 | `sw.js` | Lets it open offline |
-| `api/sync.js` | Sync endpoint (Vercel Function) that saves each account's data in a private Vercel Blob store |
-| `api/_auth.js` | Checks the Clerk sign-in token |
+| `api/sync.js` | Sync endpoint (Vercel Function) that saves your data in a private Vercel Blob store |
 | `api/_merge.js` | Combines changes from two devices; the newest change for each day wins |
 | `icons/` | Home-screen icons |
 

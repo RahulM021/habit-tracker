@@ -1,10 +1,9 @@
-// Sync endpoint: the app POSTs your habit data with your Clerk session token.
-// The server merges it with what's stored for your account, saves the result
-// in a private Vercel Blob, and sends it back.
+// Sync endpoint: POST your habit data with your sync code in the
+// "x-sync-key" header. The server merges it with what's stored for that
+// code, saves the result in a private Vercel Blob, and sends it back.
 import { get, put } from '@vercel/blob';
 import { createHash } from 'node:crypto';
 import { mergeState, cleanState } from './_merge.js';
-import { userIdFrom } from './_auth.js';
 
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -30,13 +29,13 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const userId = await userIdFrom(request);
-  if (!userId) return json({ error: 'Please sign in again' }, 401);
+  const code = request.headers.get('x-sync-key') || '';
+  if (!/^[A-Z0-9-]{20,80}$/.test(code)) return json({ error: 'Missing or invalid sync code' }, 400);
   if (Number(request.headers.get('content-length') || 0) > 1_000_000) return json({ error: 'Too much data' }, 413);
   let incoming;
   try { incoming = cleanState(await request.json()); } catch { return json({ error: 'Bad data' }, 400); }
 
-  const pathname = 'users/' + createHash('sha256').update('clerk:' + userId).digest('hex') + '.json';
+  const pathname = 'sync/' + createHash('sha256').update('habits:' + code).digest('hex') + '.json';
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const cur = await read(pathname);

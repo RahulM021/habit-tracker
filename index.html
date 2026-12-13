@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My habits</title>
-<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A progress page shows a month calendar of dots for every habit, or a whole year of dots like a contribution graph. Optional sign-in keeps phone and laptop in step. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
+<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A progress page shows a month calendar of dots for every habit, or a whole year of dots like a contribution graph. Optional sync with a private code keeps phone and laptop in step. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
 <meta name="theme-color" content="#d4f54a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,13 +38,9 @@ button:disabled{cursor:default}
 .bar{display:flex;align-items:center;gap:10px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:6px}
 .logo{display:flex;align-items:center;gap:10px;font:700 19px var(--hd);margin-right:auto}
 .logo svg{flex:none}
-.logo span{white-space:nowrap}
-@media(max-width:400px){.logo span{display:none}}
 .pill{font-size:13px;padding:6px 10px;border-radius:999px;background:rgba(21,22,15,.09);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#7a7d70}
 .pill[data-s=ok]::before{background:#1c8a3a}.pill[data-s=warn]::before{background:var(--hot)}
-.sin{border:0;background:var(--on);color:var(--lime);font-weight:600;min-height:44px;padding:0 16px;border-radius:999px;white-space:nowrap}
-.ub{display:grid;place-items:center;min-width:44px;min-height:44px}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:rgba(21,22,15,.09);display:grid;place-items:center;flex:none;color:inherit}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:600;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:8px;justify-content:center}
 .top .btn{background:var(--on);color:var(--lime)}
@@ -68,9 +64,8 @@ button:disabled{cursor:default}
 </style>
 <header class="top">
   <div class="wrap bar">
-    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="56 76" stroke-linecap="round" transform="rotate(-90 14 14)"/><circle cx="14" cy="14" r="4.5" fill="#ff5a36"/></svg><span>My habits</span></div>
-    <span class="pill" id="sync" data-s="">Saved on this device</span>
-    <button class="sin" id="signIn" data-act="signin" hidden>Sign in</button><div id="ub" class="ub" hidden></div>
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="56 76" stroke-linecap="round" transform="rotate(-90 14 14)"/><circle cx="14" cy="14" r="4.5" fill="#ff5a36"/></svg>My habits</div>
+    <span class="pill" id="sync" data-s="">Connecting…</span>
     <button class="ib" data-act="settings" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg></button>
     <button class="btn" data-act="new" aria-label="New habit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New habit</span></button>
   </div>
@@ -531,7 +526,7 @@ function openSettings(){
   openSheet(`<div><div class="shh"><h2>Settings</h2><button class="ib" data-act="close" aria-label="Close">${I.x}</button></div>
    <label class="f"><span>Your first name (for the greeting)</span><input id="sName" maxlength="30" autocomplete="given-name"></label>
    <div class="f"><span class="lab">Week starts on</span><div class="chips" id="sWeek"></div></div>
-   <h3 class="gh">Account and sync</h3>
+   <h3 class="gh">Sync between devices</h3>
    <div id="sSync"></div>
    <h3 class="gh">Backup</h3>
    <div class="rowb"><button class="btn ghost" data-act="s-copy">Copy backup</button><span class="meta">Copies all your habits and history as text.</span></div>
@@ -545,17 +540,17 @@ function openSettings(){
 }
 function paintSync(){
   const el=$('#sSync');if(!el)return;
-  if(!clerk){
-    el.innerHTML=`<p class="meta">${authFailed?"Sign-in can't load right now. Are you offline? Your habits are still saved on this device.":'Loading sign-in…'}</p>`;return;
+  if(!syncKey){
+    el.innerHTML=`<p class="meta">Use one sync code on your phone and laptop and your habits stay the same on both. Your data is also kept safe online.</p>
+     <div class="rowb"><button class="btn" data-act="sync-new">Turn on sync</button></div>
+     <label class="f"><span>Already turned it on on another device? Enter that code</span><input id="sCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK-MNPQR-STVWX"></label>
+     <div class="rowb"><button class="btn ghost" data-act="sync-join">Connect</button></div><p class="err" id="sSyncErr"></p>`;
+    return;
   }
-  if(!signedIn){
-    el.innerHTML=`<p class="meta">Sign in to back up your habits and keep them the same on your phone and laptop. Anything you've already added here is kept.</p>
-     <div class="rowb"><button class="btn" data-act="signin">Sign in</button></div>`;return;
-  }
-  const em=clerk.user?.primaryEmailAddress?.emailAddress||clerk.user?.username||'your account';
-  el.innerHTML=`<div class="note"><p style="margin:0">Signed in as <b id="sEmail"></b>. Your habits sync automatically to every device where you sign in${lastSync?' · last synced '+esc(new Date(lastSync).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}.</p></div>
-   <div class="rowb"><button class="btn ghost" data-act="sync-now">Sync now</button><button class="btn ghost" data-act="signout">Sign out</button></div>`;
-  $('#sEmail').textContent=em;
+  el.innerHTML=`<div class="note"><p style="margin:0 0 6px">Sync is on${lastSync?' · last synced '+esc(new Date(lastSync).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})):''}. On your other device, open Settings and enter this code:</p><b class="code" id="sKey"></b></div>
+   <div class="rowb"><button class="btn ghost" data-act="sync-copy">Copy code</button><button class="btn ghost" data-act="sync-now">Sync now</button><button class="btn ghost" data-act="sync-off">Turn off on this device</button></div>
+   <p class="meta">Keep this code private. Anyone who has it can see and change your habits.</p>`;
+  $('#sKey').textContent=syncKey;
 }
 function paintWeek(){const w=Number(S.settings.weekStart)||0;$('#sWeek').innerHTML=[[1,'Monday'],[0,'Sunday'],[6,'Saturday']].map(([v,l])=>`<button class="chip${w===v?' on':''}" data-act="s-week" data-v="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}
 function saveSettings(){const nm=$('#sName')?$('#sName').value.trim().slice(0,30):S.settings.name;S.settings={...S.settings,name:nm,st:Date.now()};write();render()}
@@ -604,10 +599,10 @@ document.addEventListener('click',e=>{
     case 'd-set':if(h){const v=Math.round(+$('#dVal').value);if(Number.isFinite(v)&&v>=0)setVal(h,k,v)}break;
     case 's-week':S.settings.weekStart=+b.dataset.v;paintWeek();saveSettings();break;
     case 's-save':saveSettings();closeSheet();break;
-    case 'wipe':$('#sWipe').innerHTML=`<div class="conf"><p>Delete all your habits and every filled dot${signedIn?' on this device, on all your signed-in devices and from your account':''}? This can't be undone. You may want to copy a backup first.</p><div class="rowb"><button class="btn hot" data-act="wipe-yes">Delete everything</button><button class="btn ghost" data-act="wipe-no">Cancel</button></div></div>`;$('#sWipe').scrollIntoView({block:'nearest'});break;
+    case 'wipe':$('#sWipe').innerHTML=`<div class="conf"><p>Delete all your habits and every filled dot${syncKey?' on this device, on your other synced devices and from online storage':''}? This can't be undone. You may want to copy a backup first.</p><div class="rowb"><button class="btn hot" data-act="wipe-yes">Delete everything</button><button class="btn ghost" data-act="wipe-no">Cancel</button></div></div>`;$('#sWipe').scrollIntoView({block:'nearest'});break;
     case 'wipe-no':$('#sWipe').innerHTML='';break;
     case 'wipe-yes':{S={habits:{},deleted:{},settings:{name:'',weekStart:1},wiped:Date.now()};wkOff=0;mOff=0;yOff=0;saveLocal();closeSheet();render();
-      if(signedIn)syncNow();toast(signedIn?'All data deleted, here and in your account.':'All data deleted.');break}
+      if(syncKey)syncNow();toast(syncKey?'All data deleted, here and on your synced devices.':'All data deleted.');break}
     case 's-copy':{const txt=JSON.stringify({app:'my-habits',v:2,exported:key(today()),settings:S.settings,habits:Object.values(S.habits)});
       navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>{$('#sImp').value=txt;$('#sImp').select();toast('Select-all and copy the text in the box.')})||($('#sImp').value=txt);break}
     case 's-restore':{let j;try{j=JSON.parse($('#sImp').value)}catch(_){}
@@ -662,10 +657,9 @@ function mergeState(a,b){
   return out;
 }
 
-const UK='myhabits.user';
-const CLERK_PK='pk_test_Zm9uZC1jcmlja2V0LTQ5MjcuY2xlcmsuYWNjb3VudHMuZGV2JA';
-let clerk=null,authFailed=false,signedIn=false,sessionUid=null,lastUid='',syncBusy=false,syncAgain=false,syncT=null,lastSync=0;
-try{lastUid=localStorage.getItem(UK)||'';localStorage.removeItem('myhabits.sync')}catch(e){}
+const SK='myhabits.sync';
+let syncKey='',syncBusy=false,syncAgain=false,syncT=null,lastSync=0;
+try{syncKey=localStorage.getItem(SK)||''}catch(e){}
 function setSync(s,t){const p=$('#sync');p.dataset.s=s;p.textContent=t}
 function payload(){return {habits:S.habits,deleted:S.deleted||{},settings:S.settings,wiped:S.wiped||0}}
 function applyState(j){
@@ -675,81 +669,52 @@ function applyState(j){
   const st=m.settings||{};S.settings={name:String(st.name||'').slice(0,30),weekStart:[0,1,6].includes(+st.weekStart)?+st.weekStart:1,st:+st.st||0};
   saveLocal();
 }
-function scheduleSync(ms=1200){if(!signedIn)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+function scheduleSync(ms=1200){if(!syncKey)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
 async function syncNow(){
-  if(!signedIn)return false;
-  if(syncBusy){syncAgain=true;return false}
-  syncBusy=true;setSync('','Syncing…');let ok=false;
+  if(!syncKey)return;
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;setSync('','Syncing…');
   try{
-    const tok=await clerk.session?.getToken();
-    if(!tok)throw new Error('no session');
-    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(payload())});
-    if(r.status===401){setSync('warn','Sign in again')}
-    else{
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const j=await r.json(),before=JSON.stringify(payload());
-      applyState(j);lastSync=Date.now();setSync('ok','Synced');ok=true;
-      if(JSON.stringify(payload())!==before)render();
-    }
+    const r=await fetch('/api/sync',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','x-sync-key':syncKey},body:JSON.stringify(payload())});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json(),before=JSON.stringify(payload());
+    applyState(j);lastSync=Date.now();setSync('ok','Synced');
+    if(JSON.stringify(payload())!==before)render();
   }catch(e){setSync('warn',navigator.onLine===false?'Offline':'Sync paused')}
   syncBusy=false;
   if(sheet==='settings')paintSync();
   if(syncAgain){syncAgain=false;scheduleSync(300)}
-  return ok;
 }
-function resetLocal(){S={habits:{},deleted:{},settings:{name:'',weekStart:1},wiped:0};try{localStorage.removeItem(LS)}catch(e){}render()}
-function paintAcct(){
-  const btn=$('#signIn'),ub=$('#ub');
-  if(signedIn){btn.hidden=true;ub.hidden=false;if(!ub.dataset.m){try{clerk.mountUserButton(ub)}catch(e){}ub.dataset.m='1'}}
-  else{if(ub.dataset.m){try{clerk.unmountUserButton(ub)}catch(e){}delete ub.dataset.m}ub.hidden=true;btn.hidden=!clerk}
-  if(!signedIn)setSync('','Saved on this device');
+function newCode(){
+  const A='ABCDEFGHJKMNPQRSTVWXYZ23456789',r=new Uint32Array(20);crypto.getRandomValues(r);
+  return [...r].map(n=>A[n%A.length]).join('').replace(/(.{5})(?=.)/g,'$1-');
 }
-function onAuth(){
-  const uid=clerk&&clerk.user?clerk.user.id:null;
-  if(sessionUid&&!uid){resetLocal();lastUid='';try{localStorage.removeItem(UK)}catch(e){}toast('Signed out. Sign in again to see your habits.')}
-  if(uid&&uid!==sessionUid){
-    if(lastUid&&lastUid!==uid)resetLocal();
-    lastUid=uid;try{localStorage.setItem(UK,uid)}catch(e){}
-  }
-  const fresh=uid&&uid!==sessionUid;
-  sessionUid=uid;signedIn=!!uid;
-  paintAcct();if(sheet==='settings')paintSync();
-  if(fresh)syncNow();
-}
-function loadScript(src,attrs={}){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.async=true;el.crossOrigin='anonymous';for(const k in attrs)el.setAttribute(k,attrs[k]);el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
-async function startAuth(){
-  try{
-    const fapi=atob(CLERK_PK.split('_')[2]).slice(0,-1);
-    if(!window.Clerk){
-      await loadScript(`https://${fapi}/npm/@clerk/ui@1/dist/ui.browser.js`);
-      await loadScript(`https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':CLERK_PK});
-    }
-    await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},appearance:{variables:{colorPrimary:'#15160f',borderRadius:'14px'}}});
-    clerk=window.Clerk;clerk.addListener(onAuth);onAuth();
-  }catch(e){authFailed=true;paintAcct();if(sheet==='settings')paintSync()}
-}
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-act="signin"],[data-act="signout"],[data-act="sync-now"]');if(!b)return;
+function useCode(c){syncKey=c;try{c?localStorage.setItem(SK,c):localStorage.removeItem(SK)}catch(e){}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act^="sync-"]');if(!b)return;
   const a=b.dataset.act;
-  if(a==='signin'){if(!clerk){toast("Sign-in can't load right now. Check your connection.");return}if(sheet)closeSheet();clerk.openSignIn({})}
-  else if(a==='sync-now'){syncNow()}
-  else if(a==='signout'){
-    b.disabled=true;const ok=await syncNow();
-    if(!ok&&Object.keys(S.habits).length){b.disabled=false;toast("Couldn't save your latest changes to your account. Check your connection and try again.");return}
-    closeSheet();await clerk.signOut();
+  if(a==='sync-new'){useCode(newCode());paintSync();syncNow();toast('Sync is on. Enter the code on your other device.')}
+  else if(a==='sync-join'){
+    const v=($('#sCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(v.length!==20){$('#sSyncErr').textContent='That code should have 20 letters and numbers.';return}
+    useCode(v.replace(/(.{5})(?=.)/g,'$1-'));paintSync();syncNow();toast('Connected. Your habits from both devices are being combined.');
   }
+  else if(a==='sync-copy'){navigator.clipboard?.writeText(syncKey).then(()=>toast('Code copied'),()=>toast('Copy failed. Select the code and copy it.'))}
+  else if(a==='sync-now'){syncNow()}
+  else if(a==='sync-off'){useCode('');clearTimeout(syncT);setSync('','Saved on this device');paintSync();toast('Sync turned off on this device. Your habits stay here.')}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&signedIn&&Date.now()-lastSync>10000)syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncKey&&Date.now()-lastSync>10000)syncNow()});
 window.addEventListener('online',()=>syncNow());
-setInterval(()=>{if(!document.hidden&&signedIn)syncNow()},60000);
+setInterval(()=>{if(!document.hidden&&syncKey)syncNow()},60000);
 
 /* ---------- boot ---------- */
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};S.wiped=+j.wiped||0;for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
 if(location.hash==='#progress')setView('prog');
 window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
 loadLocal();loaded=true;
+setSync('',syncKey?'Syncing…':'Saved on this device');
 render();
-startAuth();
+if(syncKey)syncNow();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
