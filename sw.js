@@ -1,6 +1,6 @@
 // Lets the app open with no internet connection.
 // Bump VERSION whenever you change index.html so phones pick up the new copy.
-const VERSION = 'habits-v6';
+const VERSION = 'habits-v8';
 const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,11 +17,13 @@ self.addEventListener('activate', e => {
 
 // Network first (so updates show up), cached copy when offline.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  // Only handle this app's own pages and files, never /api (sync).
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
+        if (res.ok) {
           const copy = res.clone();
           caches.open(VERSION).then(c => c.put(e.request, copy));
         }
