@@ -4,9 +4,11 @@
 
 export function mergeState(a,b){
   a=a||{};b=b||{};
+  const wiped=Math.max(+a.wiped||0,+b.wiped||0);
   const out={habits:{},deleted:{},settings:{}};
+  if(wiped)out.wiped=wiped;
   const da=a.deleted||{},db=b.deleted||{};
-  for(const id of new Set([...Object.keys(da),...Object.keys(db)]))out.deleted[id]=Math.max(+da[id]||0,+db[id]||0);
+  for(const id of new Set([...Object.keys(da),...Object.keys(db)])){const t=Math.max(+da[id]||0,+db[id]||0);if(t>wiped)out.deleted[id]=t}
   const ha=a.habits||{},hb=b.habits||{};
   for(const id of new Set([...Object.keys(ha),...Object.keys(hb)])){
     const x=ha[id],y=hb[id];let h;
@@ -22,17 +24,19 @@ export function mergeState(a,b){
       }
     }else h={...(x||y)};
     const last=Math.max(+h.mt||0,...Object.values(h.lt||{}).map(Number).filter(Number.isFinite),0);
+    if(last<=wiped)continue;
     if(out.deleted[id]&&out.deleted[id]>=last)continue;
     out.habits[id]=h;
   }
-  const sa=a.settings||{},sb=b.settings||{};
-  out.settings=(+sb.st||0)>(+sa.st||0)?{...sb}:{...sa};
+  const sa=a.settings||{},sb=b.settings||{},st=(+sb.st||0)>(+sa.st||0)?sb:sa;
+  out.settings=(+st.st||0)>wiped?{...st}:{};
   return out;
 }
 
 export function cleanState(x){
   const o={habits:{},deleted:{},settings:{}};
   if(!x||typeof x!=='object')return o;
+  if(Number.isFinite(+x.wiped)&&+x.wiped>0)o.wiped=+x.wiped;
   const ok=id=>/^h[a-z0-9]{4,40}$/.test(id);
   const hs=x.habits&&typeof x.habits==='object'?x.habits:{};
   for(const id of Object.keys(hs).slice(0,300)){const h=hs[id];if(ok(id)&&h&&typeof h==='object'&&!Array.isArray(h))o.habits[id]=h}

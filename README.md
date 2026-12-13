@@ -16,6 +16,8 @@ A simple personal habit tracker. One HTML file, no build step, no accounts.
 
 Both devices now share the same habits. Changes sync within a few seconds, and when the app is opened. It works offline too and catches up when you're back online. Keep the code private: anyone who has it can see and change your habits.
 
+**Delete all data:** Settings → Delete all data. With sync on, this also clears your other synced devices and the online copy.
+
 Without sync, your data stays in that browser only. **Settings → Copy backup** saves a copy either way.
 
 ## Use it on your phone

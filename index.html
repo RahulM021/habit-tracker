@@ -244,7 +244,7 @@ const I={
  x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
-let S={habits:{},deleted:{},settings:{name:'',weekStart:1}};
+let S={habits:{},deleted:{},settings:{name:'',weekStart:1},wiped:0};
 let sel=today(), wkOff=0, mOff=0, yOff=0, pmode='month', view='today', loaded=false, sheet=null, D=null, F=null, undoFn=null, stale=false;
 const LS='myhabits.v1';
 
@@ -532,6 +532,9 @@ function openSettings(){
    <div class="rowb"><button class="btn ghost" data-act="s-copy">Copy backup</button><span class="meta">Copies all your habits and history as text.</span></div>
    <label class="f"><span>Restore from a backup</span><textarea id="sImp" placeholder="Paste a backup here"></textarea></label>
    <div class="rowb"><button class="btn ghost" data-act="s-restore">Restore</button></div><p class="err" id="sErr"></p>
+   <h3 class="gh">Delete data</h3>
+   <div class="rowb"><button class="btn ghost" data-act="wipe" style="color:var(--hot)">Delete all data</button></div>
+   <div id="sWipe"></div>
    <div class="acts"><button class="btn sp" data-act="s-save">Done</button></div></div>`,'settings');
   $('#sName').value=S.settings.name||'';paintWeek();paintSync();
 }
@@ -596,6 +599,10 @@ document.addEventListener('click',e=>{
     case 'd-set':if(h){const v=Math.round(+$('#dVal').value);if(Number.isFinite(v)&&v>=0)setVal(h,k,v)}break;
     case 's-week':S.settings.weekStart=+b.dataset.v;paintWeek();saveSettings();break;
     case 's-save':saveSettings();closeSheet();break;
+    case 'wipe':$('#sWipe').innerHTML=`<div class="conf"><p>Delete all your habits and every filled dot${syncKey?' on this device, on your other synced devices and from online storage':''}? This can't be undone. You may want to copy a backup first.</p><div class="rowb"><button class="btn hot" data-act="wipe-yes">Delete everything</button><button class="btn ghost" data-act="wipe-no">Cancel</button></div></div>`;$('#sWipe').scrollIntoView({block:'nearest'});break;
+    case 'wipe-no':$('#sWipe').innerHTML='';break;
+    case 'wipe-yes':{S={habits:{},deleted:{},settings:{name:'',weekStart:1},wiped:Date.now()};wkOff=0;mOff=0;yOff=0;saveLocal();closeSheet();render();
+      if(syncKey)syncNow();toast(syncKey?'All data deleted, here and on your synced devices.':'All data deleted.');break}
     case 's-copy':{const txt=JSON.stringify({app:'my-habits',v:2,exported:key(today()),settings:S.settings,habits:Object.values(S.habits)});
       navigator.clipboard?.writeText(txt).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>{$('#sImp').value=txt;$('#sImp').select();toast('Select-all and copy the text in the box.')})||($('#sImp').value=txt);break}
     case 's-restore':{let j;try{j=JSON.parse($('#sImp').value)}catch(_){}
@@ -621,9 +628,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key(today
 /* ---------- sync ---------- */
 function mergeState(a,b){
   a=a||{};b=b||{};
+  const wiped=Math.max(+a.wiped||0,+b.wiped||0);
   const out={habits:{},deleted:{},settings:{}};
+  if(wiped)out.wiped=wiped;
   const da=a.deleted||{},db=b.deleted||{};
-  for(const id of new Set([...Object.keys(da),...Object.keys(db)]))out.deleted[id]=Math.max(+da[id]||0,+db[id]||0);
+  for(const id of new Set([...Object.keys(da),...Object.keys(db)])){const t=Math.max(+da[id]||0,+db[id]||0);if(t>wiped)out.deleted[id]=t}
   const ha=a.habits||{},hb=b.habits||{};
   for(const id of new Set([...Object.keys(ha),...Object.keys(hb)])){
     const x=ha[id],y=hb[id];let h;
@@ -639,11 +648,12 @@ function mergeState(a,b){
       }
     }else h={...(x||y)};
     const last=Math.max(+h.mt||0,...Object.values(h.lt||{}).map(Number).filter(Number.isFinite),0);
+    if(last<=wiped)continue;
     if(out.deleted[id]&&out.deleted[id]>=last)continue;
     out.habits[id]=h;
   }
-  const sa=a.settings||{},sb=b.settings||{};
-  out.settings=(+sb.st||0)>(+sa.st||0)?{...sb}:{...sa};
+  const sa=a.settings||{},sb=b.settings||{},st=(+sb.st||0)>(+sa.st||0)?sb:sa;
+  out.settings=(+st.st||0)>wiped?{...st}:{};
   return out;
 }
 
@@ -651,11 +661,11 @@ const SK='myhabits.sync';
 let syncKey='',syncBusy=false,syncAgain=false,syncT=null,lastSync=0;
 try{syncKey=localStorage.getItem(SK)||''}catch(e){}
 function setSync(s,t){const p=$('#sync');p.dataset.s=s;p.textContent=t}
-function payload(){return {habits:S.habits,deleted:S.deleted||{},settings:S.settings}}
+function payload(){return {habits:S.habits,deleted:S.deleted||{},settings:S.settings,wiped:S.wiped||0}}
 function applyState(j){
   const m=mergeState(payload(),j||{}),hs={};
   for(const id in m.habits){const h=m.habits[id];if(h&&typeof h==='object')hs[id]=norm(h,id)}
-  S.habits=hs;S.deleted=m.deleted;
+  S.habits=hs;S.deleted=m.deleted;S.wiped=m.wiped||0;
   const st=m.settings||{};S.settings={name:String(st.name||'').slice(0,30),weekStart:[0,1,6].includes(+st.weekStart)?+st.weekStart:1,st:+st.st||0};
   saveLocal();
 }
@@ -698,7 +708,7 @@ window.addEventListener('online',()=>syncNow());
 setInterval(()=>{if(!document.hidden&&syncKey)syncNow()},60000);
 
 /* ---------- boot ---------- */
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};S.wiped=+j.wiped||0;for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
 if(location.hash==='#progress')setView('prog');
 window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
 loadLocal();loaded=true;
