@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My habits</title>
-<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
+<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A progress page shows a month calendar of dots for every habit. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
 <meta name="theme-color" content="#d4f54a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -115,15 +115,41 @@ main{padding-top:24px;padding-bottom:48px}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:18px 0 14px;text-align:left}
 .pre{border:0;border-radius:16px;background:var(--bg);padding:14px;min-height:64px;display:flex;flex-direction:column;gap:2px;border-left:6px solid var(--c)}
 .pre b{color:var(--ink);font-weight:600}.pre small{font-size:13px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:999px;padding:4px;margin-bottom:20px}
+.seg button{min-height:44px;border:0;border-radius:999px;background:transparent;font-weight:600;color:var(--mut)}
+.seg .on{background:var(--ink);color:var(--bg)}
+.pf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pf div{background:var(--card);border-radius:18px;padding:14px}
+.pf b{display:block;font:700 clamp(26px,5vw,34px)/1 var(--hd)}
+.pf span{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.pcs{display:grid;gap:10px}
+@media(min-width:700px){.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pc{background:var(--card);border-radius:18px;padding:14px}
+.pc.all{margin-bottom:10px}
+.pc h3{font:600 17px "Inter",sans-serif;display:flex;align-items:center;gap:8px}
+.pc h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.pc .meta{margin:2px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px;justify-items:center}
+.cal i{font-style:normal;font-size:13px;color:var(--mut)}
+.cal .dot{max-width:32px;cursor:default}
+.cal .dot.dn svg{opacity:1}
+.cal .dot.fut{opacity:.25}
+.pc.all .dot{color:var(--bg)}
 .keys{color:var(--mut);font-size:13px;margin-top:18px;display:none}
 @media(hover:hover) and (min-width:960px){.keys{display:block}}
 </style>
 <main class="wrap">
+<div class="seg" role="tablist"><button role="tab" data-act="view" data-v="today" id="tToday" class="on" aria-selected="true">Habits</button><button role="tab" data-act="view" data-v="prog" id="tProg" aria-selected="false">Progress</button></div>
 <section id="vToday" aria-labelledby="hToday">
   <div class="vh"><h2 id="hToday">Your habits</h2><p id="lSub"></p></div>
   <div class="wn"><button class="ib" data-act="wprev" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="wkLbl"></b><button class="ib" data-act="wnext" id="wnext" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="now" id="back" data-act="back" hidden>This week</button></div>
   <div id="list"><div class="empty">Loading your habits…</div></div>
   <p class="keys">Shortcuts: N new habit · 1–9 tick today · ← → change week</p>
+</section>
+<section id="vProg" aria-labelledby="hProg" hidden>
+  <div class="vh"><h2 id="hProg">Progress</h2><p>Up to today</p></div>
+  <div class="wn"><button class="ib" data-act="mprev" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="mLbl"></b><button class="ib" data-act="mnext" id="mnext" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="now" id="mback" data-act="mback" hidden>This month</button></div>
+  <div id="prog"></div>
 </section>
 
 </main>
@@ -202,7 +228,7 @@ const I={
 };
 
 let S={habits:{},settings:{name:'',weekStart:1}};
-let sel=today(), wkOff=0, mode='loading', loaded=false, col=null, sheet=null, D=null, F=null, undoFn=null, timer=null, stale=false;
+let sel=today(), wkOff=0, mOff=0, view='today', mode='loading', loaded=false, col=null, sheet=null, D=null, F=null, undoFn=null, timer=null, stale=false;
 const LS='myhabits.v1';
 
 /* ---------- data helpers ---------- */
@@ -281,7 +307,44 @@ function setVal(h,k,v){
 function toggle(h,k){setVal(h,k,isDone(h,k)?0:(h.kind==='count'?h.target:1))}
 
 /* ---------- render ---------- */
-function render(){renderHero();renderWeek();renderList();if(sheet==='detail')renderDetail()}
+function render(){renderHero();renderWeek();renderList();renderProg();if(sheet==='detail')renderDetail()}
+
+function setView(v){
+  view=v==='prog'?'prog':'today';
+  $('#vToday').hidden=view!=='today';$('#vProg').hidden=view!=='prog';
+  $('#tToday').classList.toggle('on',view==='today');$('#tProg').classList.toggle('on',view==='prog');
+  $('#tToday').setAttribute('aria-selected',view==='today');$('#tProg').setAttribute('aria-selected',view==='prog');
+  renderProg();
+}
+function cal(m0,cell){
+  const ws=Number(S.settings.weekStart)||0,n=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()-ws+7)%7;
+  let h=[0,1,2,3,4,5,6].map(i=>`<i>${DOW[(i+ws)%7].slice(0,1)}</i>`).join('')+'<span></span>'.repeat(lead);
+  for(let d=1;d<=n;d++)h+=cell(new Date(m0.getFullYear(),m0.getMonth(),d));
+  return `<div class="cal">${h}</div>`;
+}
+function renderProg(){
+  const el=$('#prog');if(!el||view!=='prog')return;
+  const t=today(),tk=key(t),m0=new Date(t.getFullYear(),t.getMonth()-mOff,1);
+  $('#mLbl').textContent=fmt(m0,{month:'long',year:'numeric'});
+  $('#mback').hidden=mOff===0;$('#mnext').disabled=mOff===0;
+  if(!loaded){el.innerHTML='';return}
+  const hs=active();
+  if(!hs.length){el.innerHTML='<div class="empty">Add a habit and start filling in dots. Your progress shows up here.</div>';return}
+  const mEnd=new Date(m0.getFullYear(),m0.getMonth()+1,0);
+  let sc=0,dn=0,perf=0;
+  for(let d=new Date(m0);d<=mEnd&&d<=t;d=add(d,1)){const st=dayStat(d);if(+d===+t&&st.done<st.n){sc+=st.done}else sc+=st.n;dn+=st.done;if(st.n&&st.done===st.n)perf++}
+  let top=null,ts=0;for(const h of hs){const c=curStreak(h);if(c>ts){ts=c;top=h}}
+  const dotFor=(d,p,dn2,off,lbl)=>{const k=key(d),fut=d>t;return `<span class="dot${dn2&&!fut?' dn':''}${off&&!fut?' off':''}${k===tk?' now':''}${fut?' fut':''}" style="--p:${fut?0:p}" role="img" aria-label="${lbl}">${I.check}</span>`};
+  let html=`<div class="pf"><div><b>${sc?Math.round(dn/sc*100)+'%':'–'}</b><span>done this month</span></div><div><b>${perf}</b><span>perfect ${perf===1?'day':'days'}</span></div><div><b>${ts}</b><span>${ts?'day streak · '+esc(top.name):'day streak'}</span></div></div>`;
+  html+=`<div class="pc all" style="--c:var(--ink)"><h3>All habits</h3><p class="meta">A full dot means every habit was done that day</p>`+
+    cal(m0,d=>{const st=dayStat(d),p=st.n?Math.round(st.done/st.n*100):0;return dotFor(d,p,st.n&&st.done===st.n,!st.n,`${fmt(d,{day:'numeric',month:'short'})}: ${st.done} of ${st.n}`)})+`</div>`;
+  html+='<div class="pcs">'+hs.map(h=>{
+    let md=0,ms=0;const s0=startKey(h);
+    for(let d=new Date(m0);d<=mEnd&&d<=t;d=add(d,1)){const k=key(d);if(isDone(h,k)){md++;if(sched(h,d))ms++;else ms++}else if(sched(h,d)&&k>=s0&&!isSkip(h,k)&&k!==tk)ms++}
+    return `<div class="pc" style="--c:${h.color}"><h3>${esc(h.name)}</h3><p class="meta">${md} of ${ms} ${ms===1?'day':'days'} · streak ${curStreak(h)} · best ${bestStreak(h)}</p>`+
+      cal(m0,d=>{const k=key(d),p=Math.round(frac(h,k)*100),x=isDone(h,k);return dotFor(d,p,x,!sched(h,d)&&!p,`${esc(h.name)}, ${fmt(d,{day:'numeric',month:'short'})}: ${x?'done':p?'partly done':'not done'}`)})+`</div>`}).join('')+'</div>';
+  el.innerHTML=html;
+}
 
 function renderHero(){
   sel=today();const t=sel,isT=true,hr=new Date().getHours();
@@ -447,6 +510,10 @@ document.addEventListener('click',e=>{
     case 'wprev':wkOff++;render();break;
     case 'wnext':wkOff=Math.max(0,wkOff-1);render();break;
     case 'back':wkOff=0;render();break;
+    case 'view':setView(b.dataset.v);try{history.replaceState(null,'',b.dataset.v==='prog'?'#progress':location.pathname)}catch(_){location.hash=b.dataset.v==='prog'?'progress':''}break;
+    case 'mprev':mOff++;renderProg();break;
+    case 'mnext':mOff=Math.max(0,mOff-1);renderProg();break;
+    case 'mback':mOff=0;renderProg();break;
     case 'new':openEditor();break;
     case 'settings':openSettings();break;
     case 'preset':{const p=PRESETS[+b.dataset.i];createHabit({...p,days:p.days||ALL});toast(`Added “${p.name}”`);break}
@@ -489,6 +556,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key(today
 /* ---------- sync status + boot ---------- */
 function setSync(s,t){const p=$('#sync');p.dataset.s=s;p.textContent=t}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
+if(location.hash==='#progress')setView('prog');
+window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
 render();
 (async()=>{
   timer=setTimeout(()=>{if(!loaded){stale=true;setSync('warn','Not connected');render()}},10000);
