@@ -22,7 +22,7 @@ export async function GET(request) {
     const stamp = Date.now();
     await put('health/check.json', JSON.stringify({ stamp }), { access: 'private', allowOverwrite: true, contentType: 'application/json' });
     const r = await read('health/check.json');
-    return json({ ok: r.data?.stamp === stamp });
+    return json({ ok: r.data?.stamp === stamp, storage: 'checked' });
   } catch (e) {
     return json({ ok: false, error: String(e?.message || e) }, 500);
   }
