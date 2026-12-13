@@ -2,8 +2,8 @@
 
 A simple personal habit tracker. One HTML file, no build step, no accounts.
 
-- Tick off your habits each day
-- See a streak for each habit
+- Each habit has a row of 7 dots, one per day of the week: tap a dot to fill it
+- See a streak for each habit, and go back to past weeks
 - Count habits too, like "8 glasses of water"
 - Works offline and installs on your phone's home screen
 

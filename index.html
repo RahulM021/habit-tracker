@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My habits</title>
-<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, see a streak for each habit, a week strip and a progress ring for the day. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
+<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, each habit has a row of seven dots for the week that you tap to fill in, plus a streak and a progress ring for today. A dot-grid habit tracker, like a bullet journal. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
 <meta name="theme-color" content="#d4f54a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,16 +61,6 @@ button:disabled{cursor:default}
 .ring span{font-size:14px;opacity:.78;margin-top:4px}
 .ring.pop{animation:pop .6s ease}
 @keyframes pop{40%{transform:scale(1.07)}}
-.week{display:flex;align-items:center;gap:4px;padding-bottom:18px}
-.week .ib{background:transparent;width:40px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1}
-.dw{border:0;background:transparent;border-radius:18px;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--on);--tk:rgba(21,22,15,.14);--fg:var(--on);--in:var(--lime)}
-.dw small{font-size:13px;font-weight:500;opacity:.8}
-.pie{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--fg) calc(var(--p)*1%),var(--tk) 0);display:grid;place-items:center}
-.pie span{width:30px;height:30px;border-radius:50%;background:var(--in);display:grid;place-items:center;font-weight:600;font-size:14px}
-.dw.sel{background:var(--on);color:var(--lime);--fg:var(--lime);--tk:rgba(212,245,74,.25);--in:var(--on)}
-.dw.now small{font-weight:700;opacity:1}
-.dw:disabled{opacity:.4}
 </style>
 <header class="top">
   <div class="wrap bar">
@@ -81,15 +71,10 @@ button:disabled{cursor:default}
   </div>
   <div class="wrap hero">
     <div>
-      <p class="greet"><span id="greet">Good morning</span><button id="back" data-act="back" hidden>Back to today</button></p>
+      <p class="greet"><span id="greet">Good morning</span></p>
       <h1 id="dTitle">Today</h1>
     </div>
     <div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="br" id="rBar" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div><b id="rNum">0</b><span id="rLbl">done</span></div></div>
-  </div>
-  <div class="wrap week">
-    <button class="ib" data-act="wprev" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="days" id="days"></div>
-    <button class="ib" data-act="wnext" id="wnext" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </header>
 
@@ -99,39 +84,46 @@ main{padding-top:24px;padding-bottom:48px}
 .vh h2{font-size:clamp(24px,3vw,30px)}
 .vh p{margin:0;color:var(--mut);font-size:14px}
 .gh{font:600 14px "Inter",sans-serif;color:var(--mut);margin:22px 0 8px;display:flex;justify-content:space-between;gap:8px}
-.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--card);margin-bottom:8px;--p:0}
-.chk{width:50px;height:50px;border-radius:50%;border:0;padding:0;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none;transition:transform .15s}
-.chk:active{transform:scale(.92)}
-.chk i{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:#fff;transition:background .2s}
-.chk svg{opacity:0;transition:opacity .2s}
-.done .chk i{background:var(--c)}.done .chk svg{opacity:1}
-.skip .chk i{background:repeating-linear-gradient(45deg,var(--card) 0 4px,var(--line) 4px 8px)}
+.wn{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
+.wn b{font-weight:600;font-size:16px}
+.wn .ib{background:var(--card)}
+.wn .ib:disabled{opacity:.35}
+.wn .now{border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:36px;padding:0 14px;font-weight:600;font-size:14px;margin-left:auto}
+.dh,.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;justify-items:center}
+.dh{padding:0 12px;margin-bottom:6px;font-size:13px;color:var(--mut);text-align:center;line-height:1.25}
+.dh .now{color:var(--ink);font-weight:700}
+.row{padding:12px;border-radius:18px;background:var(--card);margin-bottom:8px}
+.rt{display:flex;align-items:center;gap:8px}
+.dots{margin-top:6px}
+.dot{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;color:#fff;background:conic-gradient(var(--c) calc(var(--p)*1%),transparent 0);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 40%,var(--card));transition:transform .15s,background .2s}
+.dot:active{transform:scale(.88)}
+.dot svg{width:55%;height:55%;opacity:0}
+.dot.dn{background:var(--c)}.dot.dn svg{opacity:1}
+.dot.now{outline:2px solid var(--ink);outline-offset:2px}
+.dot.off{transform:scale(.5);opacity:.6}
+.dot:disabled{opacity:.3;cursor:default}
 .info{flex:1;text-align:left;background:none;border:0;padding:4px 0;min-height:44px}
 .nm{display:block;font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
-.done .nm{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--c)}
 .meta{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .meta em{font-style:normal;color:var(--ink);font-weight:600}
 .ctr{display:flex;align-items:center;gap:2px;flex:none}
 .ctr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
 .ctr span{min-width:56px;text-align:center;font-size:14px;color:var(--mut);white-space:nowrap}
 .ctr b{font-size:18px;color:var(--ink)}
-.row:disabled,.fut .chk,.fut .ctr button{opacity:.45}
 .empty{padding:28px 20px;border-radius:22px;background:var(--card);text-align:center;color:var(--mut)}
 .empty h3{color:var(--ink);font-size:24px;margin-bottom:8px}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:18px 0 14px;text-align:left}
 .pre{border:0;border-radius:16px;background:var(--bg);padding:14px;min-height:64px;display:flex;flex-direction:column;gap:2px;border-left:6px solid var(--c)}
 .pre b{color:var(--ink);font-weight:600}.pre small{font-size:13px;color:var(--mut)}
-.later{margin-top:8px}
-.later summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:14px;padding:12px 0;min-height:44px}
-.later .row{opacity:.8}
 .keys{color:var(--mut);font-size:13px;margin-top:18px;display:none}
 @media(hover:hover) and (min-width:960px){.keys{display:block}}
 </style>
 <main class="wrap">
 <section id="vToday" aria-labelledby="hToday">
   <div class="vh"><h2 id="hToday">Your habits</h2><p id="lSub"></p></div>
+  <div class="wn"><button class="ib" data-act="wprev" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b id="wkLbl"></b><button class="ib" data-act="wnext" id="wnext" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="now" id="back" data-act="back" hidden>This week</button></div>
   <div id="list"><div class="empty">Loading your habits…</div></div>
-  <p class="keys">Shortcuts: N new habit · 1–9 check off · ← → change day</p>
+  <p class="keys">Shortcuts: N new habit · 1–9 tick today · ← → change week</p>
 </section>
 
 </main>
@@ -210,7 +202,7 @@ const I={
 };
 
 let S={habits:{},settings:{name:'',weekStart:1}};
-let sel=today(), mode='loading', loaded=false, col=null, sheet=null, D=null, F=null, undoFn=null, timer=null, stale=false;
+let sel=today(), wkOff=0, mode='loading', loaded=false, col=null, sheet=null, D=null, F=null, undoFn=null, timer=null, stale=false;
 const LS='myhabits.v1';
 
 /* ---------- data helpers ---------- */
@@ -258,7 +250,7 @@ function dayStat(d){const k=key(d);const hs=active().filter(h=>onDay(h,d)&&!isSk
 function schedText(h){
   const d=h.days.join('');
   const s=d==='0123456'?'Every day':d==='12345'?'Weekdays':d==='06'?'Weekends':h.days.map(i=>DOW[i]).join(', ');
-  return s+' · '+PARTS[h.part]+(h.kind==='count'?' · '+h.target.toLocaleString()+' '+h.unit:'');
+  return s+(h.kind==='count'?' · '+h.target.toLocaleString()+' '+h.unit:'');
 }
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
@@ -292,11 +284,10 @@ function toggle(h,k){setVal(h,k,isDone(h,k)?0:(h.kind==='count'?h.target:1))}
 function render(){renderHero();renderWeek();renderList();if(sheet==='detail')renderDetail()}
 
 function renderHero(){
-  const t=today(),isT=+sel===+t,hr=new Date().getHours();
+  sel=today();const t=sel,isT=true,hr=new Date().getHours();
   const g=hr<5?'Up late':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   const nm=String(S.settings.name||'').trim();
   $('#greet').textContent=isT?g+(nm?', '+nm:''):'Looking back';
-  $('#back').hidden=isT;
   $('#dTitle').textContent=isT?'Today, '+fmt(sel,{day:'numeric',month:'long'}):fmt(sel,{weekday:'long',day:'numeric',month:'long'});
   const st=dayStat(sel),p=st.n?st.done/st.n:0;
   $('#rBar').setAttribute('stroke-dashoffset',(326.73*(1-p)).toFixed(2));
@@ -306,29 +297,27 @@ function renderHero(){
 
 function weekStart(d){const ws=Number(S.settings.weekStart)||0;return add(d,-((d.getDay()-ws+7)%7))}
 function renderWeek(){
-  const t=today(),s0=weekStart(sel);let h='';
-  for(let i=0;i<7;i++){
-    const d=add(s0,i),st=dayStat(d),p=st.n?Math.round(st.done/st.n*100):0,fut=d>t;
-    h+=`<button class="dw${+d===+sel?' sel':''}${+d===+t?' now':''}" data-act="day" data-k="${key(d)}" ${fut?'disabled':''} aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}${st.n&&!fut?', '+st.done+' of '+st.n+' done':''}" aria-current="${+d===+sel?'date':'false'}"><small>${DOW[d.getDay()]}</small><span class="pie" style="--p:${fut?0:p}"><span>${d.getDate()}</span></span></button>`;
-  }
-  $('#days').innerHTML=h;
-  $('#wnext').disabled=add(s0,7)>t;
+  const t=today(),s0=add(weekStart(t),-7*wkOff),e=add(s0,6);
+  const same=s0.getMonth()===e.getMonth();
+  $('#wkLbl').textContent=wkOff===0?'This week':(same?s0.getDate():fmt(s0,{day:'numeric',month:'short'}))+' – '+fmt(e,{day:'numeric',month:'short'});
+  $('#back').hidden=wkOff===0;$('#wnext').disabled=wkOff===0;
 }
 
-function rowHtml(h,k,fut){
-  const v=Math.max(0,val(h,k)),dn=isDone(h,k),sk=isSkip(h,k),p=Math.round(frac(h,k)*100),cs=curStreak(h);
+function weekDays(){const s0=add(weekStart(today()),-7*wkOff);return [0,1,2,3,4,5,6].map(i=>add(s0,i))}
+function rowHtml(h,days){
+  const t=today(),tk=key(t),v=Math.max(0,val(h,tk)),cs=curStreak(h);
   const meta=[];
-  if(sk)meta.push('Skipped');
-  else if(h.kind==='count')meta.push(v.toLocaleString()+' of '+h.target.toLocaleString()+' '+esc(h.unit));
-  if(cs)meta.push(`<em>${cs}-day streak</em>`);
-  else if(!sk&&h.kind==='check')meta.push(h.days.length===7?'Daily':schedText(h).split(' · ')[0]);
-  return `<div class="row${dn?' done':''}${sk?' skip':''}${fut?' fut':''}" style="--c:${h.color};--p:${p}" data-id="${esc(h.id)}">
-    <button class="chk" data-act="tog" aria-pressed="${dn}" aria-label="${esc(h.name)}: ${dn?'done':'not done'}" ${fut?'disabled':''}><i>${I.check}</i></button>
-    <button class="info" data-act="open"><span class="nm">${esc(h.name)}</span><span class="meta">${meta.join(' · ')}</span></button>
-    ${h.kind==='count'?`<div class="ctr"><button data-act="dec" aria-label="Less" ${fut||!v?'disabled':''}>${I.minus}</button><span><b>${v>=10000?Math.round(v/1000)+'k':v.toLocaleString()}</b></span><button data-act="inc" aria-label="Add ${h.step} ${esc(h.unit)}" ${fut?'disabled':''}>${I.plus}</button></div>`:''}
+  if(h.kind==='count')meta.push(v.toLocaleString()+' of '+h.target.toLocaleString()+' '+esc(h.unit)+' today');
+  meta.push(cs?`<em>${cs}-day streak</em>`:'No streak yet');
+  const dots=days.map(d=>{
+    const k=key(d),fut=d>t,dn=isDone(h,k),p=Math.round(frac(h,k)*100),off=!sched(h,d)&&!p;
+    return `<button class="dot${dn?' dn':''}${off?' off':''}${k===tk?' now':''}" style="--p:${p}" data-act="dot" data-k="${k}" ${fut?'disabled':''} aria-pressed="${dn}" aria-label="${esc(h.name)}, ${fmt(d,{weekday:'long',day:'numeric',month:'short'})}: ${dn?'done':p?'partly done':'not done'}">${I.check}</button>`}).join('');
+  return `<div class="row" style="--c:${h.color}" data-id="${esc(h.id)}">
+    <div class="rt"><button class="info" data-act="open"><span class="nm">${esc(h.name)}</span><span class="meta">${meta.join(' · ')}</span></button>
+    ${h.kind==='count'?`<div class="ctr"><button data-act="dec" aria-label="Less today" ${!v?'disabled':''}>${I.minus}</button><span><b>${v>=10000?Math.round(v/1000)+'k':v.toLocaleString()}</b></span><button data-act="inc" aria-label="Add ${h.step} ${esc(h.unit)} today">${I.plus}</button></div>`:''}</div>
+    <div class="dots">${dots}</div>
   </div>`;
 }
-let dueOrder=[];
 function renderList(){
   const el=$('#list');
   if(!loaded){el.innerHTML=`<div class="empty">${stale?"Can't reach your saved habits yet. They'll show up here as soon as the connection comes back.":'Loading your habits…'}</div>`;$('#lSub').textContent='';return}
@@ -340,22 +329,11 @@ function renderList(){
       <button class="btn" data-act="new">${I.plus}Create your own</button></div>`;
     dueOrder=[];return;
   }
-  const k=key(sel),fut=sel>today();
-  const due=hs.filter(h=>onDay(h,sel)),rest=hs.filter(h=>!onDay(h,sel)&&k>=startKey(h));
-  dueOrder=due;
-  const st=dayStat(sel);
-  $('#lSub').textContent=st.n?(st.n-st.done?plural(st.n-st.done,'habit')+' to go':'All done'):'';
-  let h='';
-  if(!due.length)h+=`<div class="empty">Nothing scheduled for this day.${rest.length?' You can still log anything below.':''}</div>`;
-  for(const part of Object.keys(PARTS)){
-    const g=due.filter(x=>x.part===part);if(!g.length)continue;
-    const d=g.filter(x=>isDone(x,k)).length;
-    h+=`<h3 class="gh"><span>${PARTS[part]}</span><span>${d}/${g.length}</span></h3>`+g.map(x=>rowHtml(x,k,fut)).join('');
-  }
-  if(rest.length)h+=`<details class="later"${rest.some(x=>val(x,k)>0)?' open':''}><summary>Not scheduled this day (${rest.length})</summary>${rest.map(x=>rowHtml(x,k,fut)).join('')}</details>`;
-  const open=el.querySelector('details.later')?.open;
-  el.innerHTML=h;
-  if(open){const dd=el.querySelector('details.later');if(dd)dd.open=true}
+  const days=weekDays(),tk=key(today());
+  dueOrder=hs;
+  const st=dayStat(today());
+  $('#lSub').textContent=st.n?(st.n-st.done?(st.n-st.done)+' left today':'All done today'):'';
+  el.innerHTML=`<div class="dh" aria-hidden="true">${days.map(d=>`<span class="${key(d)===tk?'now':''}">${DOW[d.getDay()].slice(0,1)}<br>${d.getDate()}</span>`).join('')}</div>`+hs.map(h=>rowHtml(h,days)).join('');
 }
 
 
@@ -386,7 +364,7 @@ function renderDetail(){
   $('#dName').textContent=h.name;$('#dSched').textContent=schedText(h);
   $('#dStats').innerHTML=`<div><b>${curStreak(h)}</b><span>day streak</span></div><div><b>${bestStreak(h)}</b><span>best streak</span></div>`;
   const n=$('#dNote');n.hidden=!h.note;n.textContent=h.note?'Why: '+h.note:'';
-  const f=$('#dFor');if(f)f.textContent=+sel===+today()?'Today':fmt(sel,{weekday:'long',day:'numeric',month:'short'});
+  const f=$('#dFor');if(f)f.textContent='Today';
 }
 
 function openEditor(h,preset){
@@ -400,7 +378,6 @@ function openEditor(h,preset){
    <div class="f"><span class="lab">How do you track it?</span><div class="chips" id="eKind"></div></div>
    <div id="eCount" class="g3 f"><label><span class="lab">Daily goal</span><input id="eTarget" type="number" min="1" inputmode="numeric"></label><label><span class="lab">Unit</span><input id="eUnit" maxlength="20" placeholder="glasses"></label><label><span class="lab">Each tap adds</span><input id="eStep" type="number" min="1" inputmode="numeric"></label></div>
    <div class="f"><span class="lab">Which days?</span><div class="chips" id="eDays"></div><div class="chips" style="margin-top:6px"><button type="button" class="chip sm" data-act="e-days" data-v="0123456">Every day</button><button type="button" class="chip sm" data-act="e-days" data-v="12345">Weekdays</button><button type="button" class="chip sm" data-act="e-days" data-v="06">Weekends</button></div></div>
-   <div class="f"><span class="lab">Time of day</span><div class="chips" id="ePart"></div></div>
    <div class="f"><span class="lab">Colour</span><div class="chips" id="eColor"></div></div>
    <label class="f"><span>Why it matters to you <small style="font-weight:400;color:var(--mut)">(optional)</small></span><textarea id="eNote" maxlength="300" placeholder="A reminder for the days it feels hard"></textarea></label>
    <div class="acts"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="submit" class="btn sp">${h?'Save changes':'Add habit'}</button></div>
@@ -416,7 +393,6 @@ function paintEditor(){
   $('#eCount').style.display=F.kind==='count'?'':'none';
   const ws=Number(S.settings.weekStart)||0;
   $('#eDays').innerHTML=[0,1,2,3,4,5,6].map(i=>(i+ws)%7).map(i=>`<button type="button" class="chip${F.days.includes(i)?' on':''}" data-act="e-day" data-v="${i}" aria-pressed="${F.days.includes(i)}" aria-label="${DOW[i]}">${DL[i]}</button>`).join('');
-  $('#ePart').innerHTML=Object.entries(PARTS).map(([v,l])=>`<button type="button" class="chip${F.part===v?' on':''}" data-act="e-part" data-v="${v}" aria-pressed="${F.part===v}">${l}</button>`).join('');
   $('#eColor').innerHTML=COLORS.map(c=>`<button type="button" class="sw${F.color===c?' on':''}" style="--c:${c}" data-act="e-color" data-v="${c}" aria-pressed="${F.color===c}" aria-label="Colour ${c}"></button>`).join('');
 }
 function saveEditor(){
@@ -459,20 +435,18 @@ function toast(msg,undo){
 }
 
 /* ---------- events ---------- */
-function setSel(d){const t=today();sel=d>t?t:d;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b){if(e.target===$('#ov'))closeSheet();return}
   const a=b.dataset.act,id=b.closest('[data-id]')?.dataset.id,h=id?S.habits[id]:(D?S.habits[D]:null),k=key(sel);
   switch(a){
-    case 'tog':h&&toggle(h,k);break;
+    case 'dot':h&&toggle(h,b.dataset.k);break;
     case 'inc':h&&setVal(h,k,Math.max(0,val(h,k))+h.step);break;
     case 'dec':h&&setVal(h,k,Math.max(0,val(h,k)-h.step));break;
     case 'open':h&&openDetail(h.id);break;
-    case 'day':setSel(parse(b.dataset.k));break;
-    case 'wprev':setSel(add(sel,-7));break;
-    case 'wnext':setSel(add(sel,7));break;
-    case 'back':setSel(today());break;
+    case 'wprev':wkOff++;render();break;
+    case 'wnext':wkOff=Math.max(0,wkOff-1);render();break;
+    case 'back':wkOff=0;render();break;
     case 'new':openEditor();break;
     case 'settings':openSettings();break;
     case 'preset':{const p=PRESETS[+b.dataset.i];createHabit({...p,days:p.days||ALL});toast(`Added “${p.name}”`);break}
@@ -505,12 +479,12 @@ document.addEventListener('keydown',e=>{
   if(sheet){if(e.key==='Escape'){if(sheet==='settings')saveSettings();closeSheet()}return}
   if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='n'||e.key==='N'){e.preventDefault();openEditor()}
-  else if(e.key==='ArrowLeft'&&!e.target.closest('.days')){setSel(add(sel,-1))}
-  else if(e.key==='ArrowRight'&&!e.target.closest('.days')){setSel(add(sel,1))}
-  else if(/^[1-9]$/.test(e.key)){const h=dueOrder[+e.key-1];if(h)toggle(h,key(sel))}
+  else if(e.key==='ArrowLeft'){wkOff++;render()}
+  else if(e.key==='ArrowRight'&&wkOff){wkOff--;render()}
+  else if(/^[1-9]$/.test(e.key)){const h=dueOrder[+e.key-1];if(h)toggle(h,key(today()))}
 });
 let lastDay=key(today());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key(today())!==lastDay){if(key(sel)===lastDay)sel=today();lastDay=key(today());render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key(today())!==lastDay){lastDay=key(today());render()}});
 
 /* ---------- sync status + boot ---------- */
 function setSync(s,t){const p=$('#sync');p.dataset.s=s;p.textContent=t}
