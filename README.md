@@ -2,10 +2,9 @@
 
 A simple personal habit tracker. One HTML file, no build step, no accounts.
 
-- Yes/no habits ("Meditate") and count habits ("8 glasses of water")
-- Pick which days each habit is for, and morning / afternoon / evening
-- Streaks, rest days that don't break a streak, 30-day completion rate
-- 7-day chart and a 20-week calendar heatmap
+- Tick off your habits each day
+- See a streak for each habit
+- Count habits too, like "8 glasses of water"
 - Works offline and installs on your phone's home screen
 
 Your data stays in your browser on that device. Use **Settings → Copy backup** to save it, and **Restore** to move it to another device.

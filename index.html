@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My habits</title>
-<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, see streaks, a week strip, a progress ring and a calendar heatmap of consistency. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
+<meta name="claude:search" content="A personal daily habit tracker. Check off yes-or-no habits or count things like glasses of water, see a streak for each habit, a week strip and a progress ring for the day. Bold lime and black design that works on phones and laptops. Similar to a streak tracker or habit journal app.">
 <meta name="theme-color" content="#d4f54a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,15 +21,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
 h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(min-width:960px){body{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -52,12 +51,6 @@ button:disabled{cursor:default}
 .greet{margin:0 0 6px;font-weight:500;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .greet button{border:0;background:var(--on);color:var(--lime);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;min-height:32px}
 .hero h1{font-size:clamp(32px,5.6vw,52px);letter-spacing:-.02em}
-.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px;grid-column:1}
-@media(max-width:640px){.figs{grid-column:1/-1}}
-@media(min-width:641px){.ring{grid-row:1/3!important}}
-.figs div{display:flex;flex-direction:column}
-.figs b{font:700 clamp(26px,3.4vw,34px)/1 var(--hd)}
-.figs span{font-size:14px;opacity:.78;margin-top:4px}
 .ring{position:relative;width:clamp(116px,22vw,196px);aspect-ratio:1;grid-row:1/2;grid-column:2}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:12}
@@ -92,7 +85,6 @@ button:disabled{cursor:default}
       <h1 id="dTitle">Today</h1>
     </div>
     <div class="ring" id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="br" id="rBar" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/></svg><div><b id="rNum">0</b><span id="rLbl">done</span></div></div>
-    <div class="figs" id="figs"></div>
   </div>
   <div class="wrap week">
     <button class="ib" data-act="wprev" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -102,9 +94,7 @@ button:disabled{cursor:default}
 </header>
 
 <style>
-main{display:grid;gap:8px 48px;padding-top:24px;padding-bottom:40px}
-.view{display:none}.view.on{display:block}
-@media(min-width:960px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.view{display:block}.tabs{display:none!important}}
+main{padding-top:24px;padding-bottom:48px}
 .vh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .vh h2{font-size:clamp(24px,3vw,30px)}
 .vh p{margin:0;color:var(--mut);font-size:14px}
@@ -138,48 +128,15 @@ main{display:grid;gap:8px 48px;padding-top:24px;padding-bottom:40px}
 @media(hover:hover) and (min-width:960px){.keys{display:block}}
 </style>
 <main class="wrap">
-<section class="view on" id="vToday" aria-labelledby="hToday">
+<section id="vToday" aria-labelledby="hToday">
   <div class="vh"><h2 id="hToday">Your habits</h2><p id="lSub"></p></div>
   <div id="list"><div class="empty">Loading your habits…</div></div>
   <p class="keys">Shortcuts: N new habit · 1–9 check off · ← → change day</p>
 </section>
 
-<style>
-.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-.kf div{background:var(--card);border-radius:18px;padding:16px}
-.kf b{display:block;font:700 clamp(30px,4vw,40px)/1 var(--hd)}
-.kf .acc b{color:var(--hot)}
-.kf span{display:block;font-size:14px;color:var(--mut);margin-top:6px}
-.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:170px;align-items:end}
-.bc{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.bt{width:100%;flex:1;display:flex;align-items:flex-end;border-radius:10px;background:var(--card)}
-.bf{width:100%;background:var(--ink);border-radius:10px;min-height:4px}
-.bc.now .bf{background:var(--hot)}.bc.now{color:var(--ink);font-weight:600}
-.heat{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
-.heat i,.heat button{display:block;aspect-ratio:1;border-radius:4px;background:var(--card);border:0;padding:0}
-.heat .fut{background:transparent;outline:1px dashed var(--line);outline-offset:-1px}
-.hk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
-.ins{background:var(--ink);color:var(--bg);border-radius:18px;padding:16px 18px;margin-top:18px}
-.ins b{color:var(--lime)}
-.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
-.ph .n{font-weight:600;display:flex;align-items:center;gap:8px}
-.ph .n::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
-.ph .r{font:600 16px var(--hd)}
-.ph .tr{grid-column:1/-1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}
-.ph .tr i{display:block;height:100%;background:var(--c);border-radius:8px}
-.ph small{grid-column:1/-1;font-size:13px;color:var(--mut)}
-.arch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-</style>
-<section class="view" id="vProg" aria-labelledby="hProg">
-  <div class="vh"><h2 id="hProg">Progress</h2><p>Last 30 days</p></div>
-  <div id="prog"></div>
-</section>
 </main>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,4vw) calc(8px + env(safe-area-inset-bottom,0px))}
-.tabs button{min-height:52px;border:0;border-radius:16px;background:transparent;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px}
-.tabs button.on{background:var(--ink);color:var(--bg)}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(10,11,8,.5);display:none;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
 .pn{background:var(--bg);width:min(580px,100%);max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));animation:up .25s ease}
@@ -203,31 +160,20 @@ textarea{min-height:76px;resize:vertical}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .acts .sp{margin-left:auto}
 .err{color:var(--hot);font-size:14px;margin:6px 0 0;min-height:1em}
-.ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ds div{background:var(--card);border-radius:14px;padding:12px}
 .ds b{display:block;font:700 24px/1 var(--hd)}
 .ds span{font-size:13px;color:var(--mut)}
-@media(max-width:420px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hb button.dn{background:var(--c)}
-.hb button.pt{background:color-mix(in srgb,var(--c) 40%,var(--card))}
-.hb button.sk{background:repeating-linear-gradient(45deg,var(--card) 0 3px,var(--line) 3px 6px)}
-.hb button.off{opacity:.45}
-.hb button.cur{outline:2px solid var(--ink);outline-offset:1px}
 .note{background:var(--card);border-radius:14px;padding:12px 14px;margin:16px 0 0}
 .rowb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .rowb input{width:140px}
 .conf{background:color-mix(in srgb,var(--hot) 12%,var(--bg));border-radius:16px;padding:14px;margin-top:12px}
 .conf p{margin:0 0 10px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);font-size:15px;min-height:52px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:60;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);font-size:15px;min-height:52px}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast .tb{background:var(--lime);color:var(--on);border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600}
 .toast:not(:has(.tb)){padding-right:20px}
-@media(min-width:960px){.toast{bottom:28px}}
 </style>
-<nav class="tabs" aria-label="Views">
-  <button class="on" data-act="tab" data-v="vToday"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>Today</button>
-  <button data-act="tab" data-v="vProg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>Progress</button>
-</nav>
 <div class="ov" id="ov"><div class="pn" id="pn" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -307,11 +253,6 @@ function bestStreak(h){
   while(d<=t&&i++<4000){const k=key(d);if(isDone(h,k)){run++;if(run>best)best=run}else if(sched(h,d)&&!isSkip(h,k)&&k!==tk)run=0;d=add(d,1)}
   return best;
 }
-function rate(h,n=30){
-  const t=today(),s=startKey(h);let sc=0,dn=0;
-  for(let i=0;i<n;i++){const d=add(t,-i),k=key(d);if(k<s)break;if(isSkip(h,k)||!sched(h,d))continue;if(i===0&&!isDone(h,k))continue;sc++;if(isDone(h,k))dn++}
-  return sc?dn/sc:null;
-}
 const total=h=>Object.keys(h.log).filter(k=>isDone(h,k)).length;
 function dayStat(d){const k=key(d);const hs=active().filter(h=>onDay(h,d)&&!isSkip(h,k));return{n:hs.length,done:hs.filter(h=>isDone(h,k)).length}}
 function schedText(h){
@@ -348,7 +289,7 @@ function setVal(h,k,v){
 function toggle(h,k){setVal(h,k,isDone(h,k)?0:(h.kind==='count'?h.target:1))}
 
 /* ---------- render ---------- */
-function render(){renderHero();renderWeek();renderList();renderProg();if(sheet==='detail')renderDetail()}
+function render(){renderHero();renderWeek();renderList();if(sheet==='detail')renderDetail()}
 
 function renderHero(){
   const t=today(),isT=+sel===+t,hr=new Date().getHours();
@@ -361,16 +302,6 @@ function renderHero(){
   $('#rBar').setAttribute('stroke-dashoffset',(326.73*(1-p)).toFixed(2));
   $('#rNum').textContent=st.n?st.done+'/'+st.n:'0';
   $('#rLbl').textContent=!st.n?'nothing due':st.done===st.n?'all done':'done';
-  const hs=active();
-  if(!hs.length){$('#figs').innerHTML='<div><b>Start small</b><span>One habit you can do on a bad day</span></div>';return}
-  let top=null,ts=0;for(const h of hs){const c=curStreak(h);if(c>ts){ts=c;top=h}}
-  let perf=0;const m1=new Date(t.getFullYear(),t.getMonth(),1);
-  for(let d=new Date(m1);d<=t;d=add(d,1)){const s=dayStat(d);if(s.n&&s.done===s.n)perf++}
-  let sc=0,dn=0;for(let i=0;i<30;i++){const s=dayStat(add(t,-i));if(i===0){sc+=s.done;dn+=s.done}else{sc+=s.n;dn+=s.done}}
-  $('#figs').innerHTML=
-    `<div><b>${ts}</b><span>${ts?'day streak · '+esc(top.name):'day streak so far'}</span></div>`+
-    `<div><b>${perf}</b><span>perfect ${perf===1?'day':'days'} this month</span></div>`+
-    `<div><b>${sc?Math.round(dn/sc*100)+'%':'–'}</b><span>done, last 30 days</span></div>`;
 }
 
 function weekStart(d){const ws=Number(S.settings.weekStart)||0;return add(d,-((d.getDay()-ws+7)%7))}
@@ -427,41 +358,6 @@ function renderList(){
   if(open){const dd=el.querySelector('details.later');if(dd)dd.open=true}
 }
 
-function renderProg(){
-  const el=$('#prog'),hs=active();
-  const arch=Object.values(S.habits).filter(h=>h.archived);
-  const archHtml=arch.length?`<h3 class="gh">Archived</h3>`+arch.map(h=>`<div class="arch" data-id="${esc(h.id)}"><span>${esc(h.name)}</span><button class="btn ghost" data-act="unarch">Restore</button></div>`).join(''):'';
-  if(!loaded){el.innerHTML='';return}
-  if(!hs.length){el.innerHTML=`<div class="empty">Your streaks, charts and best days will appear here once you start checking things off.</div>`+archHtml;return}
-  const t=today();
-  let sc=0,dn=0,perf=0;
-  for(let i=0;i<30;i++){const s=dayStat(add(t,-i));if(i===0){sc+=s.done;dn+=s.done;if(s.n&&s.done===s.n)perf++}else{sc+=s.n;dn+=s.done;if(s.n&&s.done===s.n)perf++}}
-  let tot=0,best=0,bh=null;for(const h of Object.values(S.habits)){tot+=total(h);const b=bestStreak(h);if(b>best){best=b;bh=h}}
-  let html=`<div class="kf">
-    <div class="acc"><b>${sc?Math.round(dn/sc*100)+'%':'–'}</b><span>of scheduled habits done</span></div>
-    <div><b>${perf}</b><span>perfect ${perf===1?'day':'days'}</span></div>
-    <div><b>${tot.toLocaleString()}</b><span>check-ins, all time</span></div>
-    <div><b>${best}</b><span>longest streak${bh&&best?' · '+esc(bh.name):''}</span></div></div>`;
-  html+=`<h3 class="gh"><span>Last 7 days</span></h3><div class="bars">`;
-  for(let i=6;i>=0;i--){const d=add(t,-i),s=dayStat(d),p=s.n?s.done/s.n:0;
-    html+=`<div class="bc${i===0?' now':''}" title="${fmt(d,{weekday:'long'})}: ${s.done} of ${s.n}"><span>${s.n?Math.round(p*100)+'%':'–'}</span><div class="bt"><div class="bf" style="height:${Math.max(2,p*100)}%"></div></div><span>${DOW[d.getDay()]}</span></div>`}
-  html+=`</div>`;
-  const W=20,s0=add(weekStart(t),-(W-1)*7);
-  html+=`<h3 class="gh"><span>Last 20 weeks</span><span>darker = more done</span></h3><div class="heat">`;
-  for(let i=0;i<W*7;i++){const d=add(s0,i);if(d>t){html+='<i class="fut"></i>';continue}
-    const s=dayStat(d),p=s.n?s.done/s.n:0;
-    html+=`<i title="${fmt(d,{day:'numeric',month:'short'})}: ${s.done}/${s.n}" style="${p?`background:color-mix(in srgb,var(--ink) ${Math.round(18+p*82)}%,var(--card))`:''}"></i>`}
-  html+=`</div><div class="hk"><span>${fmt(s0,{day:'numeric',month:'short'})}</span><span>Today</span></div>`;
-  const wd=[0,0,0,0,0,0,0].map(()=>({n:0,d:0}));let days=0;
-  for(let i=1;i<=84;i++){const d=add(t,-i),s=dayStat(d);if(!s.n)continue;days++;wd[d.getDay()].n+=s.n;wd[d.getDay()].d+=s.done}
-  if(days>=14){
-    const r=wd.map((w,i)=>({i,p:w.n?w.d/w.n:null})).filter(x=>x.p!==null).sort((a,b)=>b.p-a.p);
-    if(r.length>1&&r[0].p>r[r.length-1].p)html+=`<p class="ins">You're most consistent on <b>${fmt(new Date(2024,0,7+r[0].i),{weekday:'long'})}s</b> (${Math.round(r[0].p*100)}%). ${fmt(new Date(2024,0,7+r[r.length-1].i),{weekday:'long'})}s are hardest at ${Math.round(r[r.length-1].p*100)}%, so plan those days a little easier.</p>`;
-  }else html+=`<p class="ins">Keep logging for two weeks and you'll see which <b>days of the week</b> work best for you.</p>`;
-  html+=`<h3 class="gh"><span>By habit</span><span>30-day rate</span></h3>`;
-  html+=hs.map(h=>({h,r:rate(h)})).sort((a,b)=>(b.r??-1)-(a.r??-1)).map(({h,r})=>`<button class="ph" style="--c:${h.color}" data-act="open" data-id="${esc(h.id)}"><span class="n">${esc(h.name)}</span><span class="r">${r===null?'–':Math.round(r*100)+'%'}</span><span class="tr"><i style="width:${r?Math.round(r*100):0}%"></i></span><small>Streak ${curStreak(h)} · best ${bestStreak(h)} · ${plural(total(h),'check-in')}</small></button>`).join('');
-  el.innerHTML=html+archHtml;
-}
 
 /* ---------- sheets ---------- */
 let lastFocus=null;
@@ -478,13 +374,9 @@ function openDetail(id){
   openSheet(`<div style="--c:${h.color}">
    <div class="shh"><span class="dot"></span><div style="flex:1"><h2 id="dName"></h2><p class="meta" id="dSched"></p></div><button class="ib" data-act="close" aria-label="Close">${I.x}</button></div>
    <div class="ds" id="dStats"></div>
-   <h3 class="gh"><span>Last 18 weeks</span><span>tap a square to log it</span></h3>
-   <div class="heat hb" id="dHeat"></div>
    <p class="note" id="dNote" hidden></p>
-   <h3 class="gh" id="dFor"></h3>
-   <div class="rowb" id="dSkip"></div>
-   ${h.kind==='count'?`<div class="rowb"><label class="sr" for="dVal">Exact amount</label><input id="dVal" type="number" min="0" inputmode="numeric" placeholder="Amount"><button class="btn ghost" data-act="d-set">Set amount</button></div>`:''}
-   <div class="acts"><button class="btn" data-act="d-edit">Edit</button><button class="btn ghost" data-act="d-up" aria-label="Move up in list">Move up</button><button class="btn ghost" data-act="d-down" aria-label="Move down in list">Move down</button><button class="btn ghost" data-act="d-arch">Archive</button><button class="btn ghost sp" data-act="d-del" style="color:var(--hot)">Delete</button></div>
+   ${h.kind==='count'?`<h3 class="gh" id="dFor"></h3><div class="rowb"><label class="sr" for="dVal">Exact amount</label><input id="dVal" type="number" min="0" inputmode="numeric" placeholder="Amount"><button class="btn ghost" data-act="d-set">Set amount</button></div>`:''}
+   <div class="acts"><button class="btn" data-act="d-edit">Edit</button><button class="btn ghost sp" data-act="d-del" style="color:var(--hot)">Delete</button></div>
    <div id="dConfirm"></div></div>`,'detail');
   renderDetail();
   const dv=$('#dVal');if(dv)dv.value=Math.max(0,val(h,key(sel)));
@@ -492,16 +384,9 @@ function openDetail(id){
 function renderDetail(){
   const h=S.habits[D];if(!h){closeSheet();return}
   $('#dName').textContent=h.name;$('#dSched').textContent=schedText(h);
-  const r=rate(h);
-  $('#dStats').innerHTML=`<div><b>${curStreak(h)}</b><span>current streak</span></div><div><b>${bestStreak(h)}</b><span>best streak</span></div><div><b>${r===null?'–':Math.round(r*100)+'%'}</b><span>last 30 days</span></div><div><b>${total(h).toLocaleString()}</b><span>times done</span></div>`;
-  const t=today(),W=18,s0=add(weekStart(t),-(W-1)*7),sk=key(sel);let hh='';
-  for(let i=0;i<W*7;i++){const d=add(s0,i),k=key(d);if(d>t){hh+='<i class="fut"></i>';continue}
-    const c=isDone(h,k)?'dn':isSkip(h,k)?'sk':val(h,k)>0?'pt':(!sched(h,d)?'off':'');
-    hh+=`<button class="${c}${k===sk?' cur':''}" data-act="d-cell" data-k="${k}" aria-label="${fmt(d,{weekday:'short',day:'numeric',month:'short'})}: ${c==='dn'?'done':c==='sk'?'skipped':c==='pt'?'partly done':'not done'}"></button>`}
-  $('#dHeat').innerHTML=hh;
+  $('#dStats').innerHTML=`<div><b>${curStreak(h)}</b><span>day streak</span></div><div><b>${bestStreak(h)}</b><span>best streak</span></div>`;
   const n=$('#dNote');n.hidden=!h.note;n.textContent=h.note?'Why: '+h.note:'';
-  $('#dFor').innerHTML=`<span>${+sel===+t?'Today':esc(fmt(sel,{weekday:'long',day:'numeric',month:'short'}))}</span><span>${isSkip(h,sk)?'Skipped':isDone(h,sk)?'Done':'Not done yet'}</span>`;
-  $('#dSkip').innerHTML=sel>t?'':(isSkip(h,sk)?`<button class="btn ghost" data-act="d-skip">Undo skip</button>`:`<button class="btn ghost" data-act="d-skip">Skip this day</button><span class="meta">Rest day: keeps your streak alive</span>`);
+  const f=$('#dFor');if(f)f.textContent=+sel===+today()?'Today':fmt(sel,{weekday:'long',day:'numeric',month:'short'});
 }
 
 function openEditor(h,preset){
@@ -575,11 +460,6 @@ function toast(msg,undo){
 
 /* ---------- events ---------- */
 function setSel(d){const t=today();sel=d>t?t:d;render()}
-function move(h,dir){
-  const hs=active(),i=hs.indexOf(h),j=i+dir;if(j<0||j>=hs.length)return;
-  hs.splice(i,1);hs.splice(j,0,h);
-  hs.forEach((x,n)=>{if(x.order!==n+1){x.order=n+1;patch(x,{order:n+1})}});render();
-}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b){if(e.target===$('#ov'))closeSheet();return}
@@ -596,9 +476,7 @@ document.addEventListener('click',e=>{
     case 'new':openEditor();break;
     case 'settings':openSettings();break;
     case 'preset':{const p=PRESETS[+b.dataset.i];createHabit({...p,days:p.days||ALL});toast(`Added “${p.name}”`);break}
-    case 'tab':document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));window.scrollTo({top:document.querySelector('main').offsetTop-8});break;
     case 'close':if(sheet==='settings')saveSettings();closeSheet();break;
-    case 'unarch':if(h){h.archived=false;patch(h,{archived:false});render();toast(`Restored “${h.name}”`)}break;
     case 'undo':{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f&&f();break}
     case 'e-kind':F.kind=b.dataset.v;paintEditor();break;
     case 'e-day':{const v=+b.dataset.v;F.days=F.days.includes(v)?F.days.filter(x=>x!==v):[...F.days,v];paintEditor();break}
@@ -607,14 +485,9 @@ document.addEventListener('click',e=>{
     case 'e-color':F.color=b.dataset.v;paintEditor();break;
     case 'e-preset':{const p=PRESETS[+b.dataset.i];Object.assign(F,{kind:p.kind,days:(p.days||ALL).slice(),part:p.part,color:p.color});fillEditor({target:8,step:1,...p});break}
     case 'd-edit':if(h){const x=h;closeSheet();openEditor(x)}break;
-    case 'd-up':h&&move(h,-1);break;
-    case 'd-down':h&&move(h,1);break;
-    case 'd-arch':if(h){h.archived=true;patch(h,{archived:true});const x=h;closeSheet();render();toast(`Archived “${x.name}”`,()=>{x.archived=false;patch(x,{archived:false});render()})}break;
-    case 'd-del':$('#dConfirm').innerHTML=`<div class="conf"><p>Delete “${esc(h.name)}” and all ${plural(total(h),'check-in')}? If you might come back to it, archive it instead.</p><div class="rowb"><button class="btn hot" data-act="d-delyes">Delete habit</button><button class="btn ghost" data-act="d-delno">Keep it</button></div></div>`;break;
+    case 'd-del':$('#dConfirm').innerHTML=`<div class="conf"><p>Delete “${esc(h.name)}” and all ${plural(total(h),'check-in')}?</p><div class="rowb"><button class="btn hot" data-act="d-delyes">Delete habit</button><button class="btn ghost" data-act="d-delno">Keep it</button></div></div>`;break;
     case 'd-delno':$('#dConfirm').innerHTML='';break;
     case 'd-delyes':if(h){const x=JSON.parse(JSON.stringify(h));delete S.habits[h.id];write(h.id,r=>r.delete());closeSheet();render();toast(`Deleted “${x.name}”`,()=>{const y=norm(x,x.id);S.habits[y.id]=y;putHabit(y);render()})}break;
-    case 'd-cell':if(h){const ck=b.dataset.k;sel=parse(ck);toggle(h,ck);const dv=$('#dVal');if(dv)dv.value=Math.max(0,val(h,ck))}break;
-    case 'd-skip':if(h)setVal(h,k,isSkip(h,k)?0:-1);break;
     case 'd-set':if(h){const v=Math.round(+$('#dVal').value);if(Number.isFinite(v)&&v>=0)setVal(h,k,v)}break;
     case 's-week':S.settings.weekStart=+b.dataset.v;paintWeek();saveSettings();break;
     case 's-save':saveSettings();closeSheet();break;
