@@ -12,11 +12,11 @@ Your data stays in your browser on that device. Use **Settings → Copy backup**
 
 ## Use it on your phone
 
-1. Turn on GitHub Pages: repo **Settings → Pages → Branch: `main` / root → Save**.
-2. After a minute your app is at `https://<your-username>.github.io/<repo-name>/`.
-3. Open that link on your phone:
-   - **Android (Chrome):** menu ⋮ → **Add to Home screen** (or **Install app**).
-   - **iPhone (Safari):** Share button → **Add to Home Screen**.
+Live at **https://habit-tracker-ten-psi-64.vercel.app** (hosted on Vercel; every push to `main` redeploys it).
+
+Open that link on your phone, then:
+- **Android (Chrome):** menu ⋮ → **Add to Home screen** (or **Install app**).
+- **iPhone (Safari):** Share button → **Add to Home Screen**.
 
 It then opens full-screen like a normal app, even without internet.
 
