@@ -2,11 +2,13 @@
 
 A simple personal habit tracker. One HTML file, no build step, no accounts.
 
-- Today is one big column of dots: tap a dot to tick that habit off
-- The six days before today sit beside it. Tap one to fix a day you missed, with Undo if you slip
-- Habits that aren't due today wait at the bottom
+- A ring of dots shows how much of today is done, in each habit's colour
+- Tap a habit's round button to tick it off, or to add one step for count habits
+- Small dots under each name show its last 7 days
+- The arrows beside the ring go to earlier days, so you can fix one you missed
+- Habits that aren't due wait at the bottom
 - Tap a habit's name for its streaks, to edit it, or to move it up or down
-- Progress page: a month calendar for all habits or just one, or a whole year of dots (like a GitHub contribution graph)
+- Progress page: a month of dots for all habits or just one, or a whole year (like a GitHub contribution graph)
 - Optional sync between phone and laptop with a private sync code
 - Count habits too, like "8 glasses of water"
 - Works offline and installs on your phone's home screen
@@ -42,6 +44,6 @@ It then opens full-screen like a normal app, even without internet.
 | `api/sync.js` | Sync endpoint (Vercel Function) that saves your data in a private Vercel Blob store |
 | `api/_merge.js` | Combines changes from two devices; the newest change for each day wins |
 | `icons/` | Home-screen icons |
-| `fonts/` | The Gabarito typeface, bundled so it works offline (SIL Open Font License) |
+| `fonts/` | The Urbanist typeface, bundled so it works offline (SIL Open Font License) |
 
 To update the app on phones after changing `index.html`, change `VERSION` in `sw.js` too.
