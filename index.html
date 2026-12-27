@@ -255,6 +255,9 @@ const PRESETS=[
  {id:'hstart6protein',name:'Protein drink',kind:'check',part:'any',color:'#2f7cf6'},
  {id:'hstart7walk',name:'Walk after dinner',kind:'check',part:'evening',color:'#0fa37f'},
  {id:'hstart8sleep',name:'Sleep at 11 pm',kind:'check',part:'night',color:'#7b8a2e'},
+ {name:'Work out',kind:'check',part:'morning',color:'#ff5a36',days:[1,3,5]},
+ {name:'Plan tomorrow',kind:'check',part:'evening',color:'#e9a400'},
+ {name:'Learn for 30 minutes',kind:'check',part:'any',color:'#9b5cf0'},
  {name:'No phone in the first hour',kind:'check',part:'morning',color:'#2f7cf6'},
  {name:'No reels or shorts',kind:'check',part:'any',color:'#9b5cf0'},
  {name:'Home-cooked food',kind:'check',part:'any',color:'#0fa37f'},
@@ -265,6 +268,7 @@ const PRESETS=[
  {name:'Read',kind:'count',target:20,step:5,unit:'pages',part:'evening',color:'#9b5cf0'},
  {name:'Journal',kind:'check',part:'evening',color:'#e9a400'}
 ];
+const START='2027-01-01',START_AT=Date.UTC(2026,11,27,13,30);
 const STARTER=8,STARTER_AT=Date.UTC(2026,11,27);
 const I={
  check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -294,6 +298,7 @@ function norm(x,id){
   h.note=String(x.note||'').slice(0,300);
   h.created=/^\d{4}-\d\d-\d\d$/.test(x.created)?x.created:key(today());
   h.archived=!!x.archived;
+  if(/^\d{4}-\d\d-\d\d$/.test(x.start))h.start=x.start;
   h.order=num(x.order,0,-1e9);
   h.mt=num(x.mt,0);
   h.log={};h.lt={};
@@ -306,7 +311,8 @@ const val=(h,k)=>h.log[k]||0;
 const isSkip=(h,k)=>h.log[k]===-1;
 const isDone=(h,k)=>{const v=val(h,k);return h.kind==='count'?v>=h.target:v>0};
 const frac=(h,k)=>{const v=Math.max(0,val(h,k));return h.kind==='count'?Math.min(1,v/h.target):(v>0?1:0)};
-function startKey(h){let s=h.created;for(const k in h.log)if(h.log[k]&&k<s)s=k;return s}
+/* A chosen start date wins: ticks before it are practice and don't count. */
+function startKey(h){if(h.start)return h.start;let s=h.created;for(const k in h.log)if(h.log[k]&&k<s)s=k;return s}
 const sched=(h,d)=>h.days.includes(d.getDay());
 const onDay=(h,d)=>sched(h,d)&&key(d)>=startKey(h);
 function curStreak(h){
@@ -400,6 +406,10 @@ function renderRing(d,due){
   const ord=[...due].sort((a,b)=>isDone(b,k)-isDone(a,k)||frac(b,k)-frac(a,k));
   for(let i=0;i<N;i++){const h=ord[Math.floor(i/per)],on=h&&(i%per)<Math.floor(frac(h,k)*per+1e-6);c[i].style.fill=on?tint(h.color):'#3a3262'}
   const done=due.filter(h=>isDone(h,k)).length;
+  const soon=!n&&!sel?active().filter(h=>startKey(h)>k).map(startKey).sort()[0]:null;
+  if(soon){const left=Math.round((parse(soon)-d)/864e5);
+    for(let i=0;i<N;i++)c[i].style.fill=i<left?'var(--peach)':'#3a3262';
+    $('#rN').textContent=left===1?'Tomorrow':plural(left,'day');$('#rN').style.fontSize=left===1?'40px':'48px';$('#rL').textContent=left===1?'is day 1':'to go until day 1';return}
   $('#rN').textContent=!n?'Rest':done===n?'All done':`${done} of ${n}`;
   $('#rN').style.fontSize=n&&done===n?'42px':'';
   $('#rL').textContent=!n?'nothing due':sel?(done===n?'that day':'done that day'):(done===n?`${n} of ${n} today`:'done today');
@@ -407,7 +417,7 @@ function renderRing(d,due){
 function rowHtml(h,d,rest){
   const k=key(d),v=Math.max(0,val(h,k)),dn=isDone(h,k),p=Math.round(frac(h,k)*100),cnt=h.kind==='count',cs=curStreak(h),name=esc(h.name);
   let ds='',n7=0;for(let i=6;i>=0;i--){const x=add(d,-i),kx=key(x),y=isDone(h,kx),q=frac(h,kx);if(y)n7++;ds+=`<i class="${y?'y':q?'h':!onDay(h,x)?'o':''}"></i>`}
-  const meta=cnt?`${v.toLocaleString()} of ${h.target.toLocaleString()} ${esc(h.unit)}`:cs&&!sel?`${cs}-day streak`:'';
+  const meta=startKey(h)>k?'Starts '+dm(parse(startKey(h))):cnt?`${v.toLocaleString()} of ${h.target.toLocaleString()} ${esc(h.unit)}`:cs&&!sel?`${cs}-day streak`:'';
   return `<div class="r" style="--c:${tint(h.color)}" data-id="${esc(h.id)}">
     <button class="info" data-act="open" aria-label="${name}: details and edit. ${n7} of the last 7 days done"><span class="nm">${name}</span><span class="ln"><span class="ds">${ds}</span><span class="meta">${meta}</span></span></button>
     ${cnt&&v?`<button class="less" data-act="dec" aria-label="Take ${h.step} off ${name}">${I.minus}</button>`:'<span></span>'}
@@ -423,11 +433,11 @@ function renderToday(){
       <div class="rowb"><button class="btn" data-act="picked" ${picks.size?'':'disabled'}>${picks.size?`Start with ${plural(picks.size,'habit')}`:'Start'}</button><button class="btn ghost" data-act="new">Write my own</button></div></div>`;
     return;
   }
-  const due=hs.filter(h=>onDay(h,d)),rest=hs.filter(h=>!onDay(h,d));
-  dueOrder=[...due,...rest];
+  const due=hs.filter(h=>onDay(h,d)),dk=key(d),soon=hs.filter(h=>startKey(h)>dk),rest=hs.filter(h=>!onDay(h,d)&&startKey(h)<=dk);
+  dueOrder=[...due,...rest,...soon];
   renderRing(d,due);
   $('#dnext').disabled=!sel;
-  el.innerHTML=bedCard()+remindCard()+due.map(h=>rowHtml(h,d)).join('')+(rest.length?`<p class="lab">Not due ${sel?'that day':'today'}</p>`+rest.map(h=>rowHtml(h,d,1)).join(''):'');
+  el.innerHTML=bedCard()+remindCard()+due.map(h=>rowHtml(h,d)).join('')+(rest.length?`<p class="lab">Not due ${sel?'that day':'today'}</p>`+rest.map(h=>rowHtml(h,d,1)).join(''):'')+(soon.length?`<p class="lab">Not started yet${sel?'':'. Tick for practice if you like.'}</p>`+soon.map(h=>rowHtml(h,d,1)).join(''):'');
 }
 
 /* ---------- progress ---------- */
@@ -540,12 +550,13 @@ function openEditor(h){
   const src=h||{},used=new Set(active().map(x=>x.name.toLowerCase())),ideas=PRESETS.map((p,i)=>[p,i]).filter(([p])=>!used.has(p.name.toLowerCase())),FEW=6;
   const touch=matchMedia('(pointer:coarse)').matches,taken=active().map(x=>x.color);
   F={id:h?h.id:null,kind:src.kind||'check',days:(src.days||ALL).slice(),part:src.part||'any',color:src.color||COLORS.find(c=>!taken.includes(c))||COLORS[taken.length%COLORS.length]};
-  F.dm=dayMode(F.days);
+  F.dm=dayMode(F.days);F.start=h?h.start||'':key(today())<START?START:'';
   openSheet(`<form id="ef" novalidate>${head(h?'Edit habit':'New habit')}
    <label><span class="la">What do you want to do?</span><input id="eName" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Stretch for 5 minutes" ${h||touch?'':'autofocus'}></label>
    <p class="err" id="eErr" role="alert"></p>
    ${h||!ideas.length?'':`<div class="chips" style="margin-top:10px">${ideas.map(([p,i],n)=>`<button type="button" class="pill idea" style="--c:${tint(p.color)}" data-act="e-preset" data-i="${i}" ${n<FEW?'':'hidden'}><i></i>${esc(p.name)}</button>`).join('')}${ideas.length>FEW?'<button type="button" class="pill" data-act="e-more">More ideas</button>':''}</div>`}
    <div class="f"><span class="la">Which days?</span><div class="chips" id="eMode"></div><div class="g7" id="eDays"></div></div>
+   ${key(today())<START?'<div class="f"><span class="la">When do you start?</span><div class="chips" id="eStart"></div></div>':''}
    <div class="f"><span class="la">How do you tick it off?</span><div class="chips" id="eKind"></div></div>
    <div id="eCount" class="g3 f"><label><span class="la">Daily goal</span><input id="eTarget" type="number" min="1" inputmode="numeric"></label><label><span class="la">Unit</span><input id="eUnit" maxlength="20" placeholder="glasses"></label><label><span class="la">Each tap adds</span><input id="eStep" type="number" min="1" inputmode="numeric"></label></div>
    <div class="f"><span class="la">Colour</span><div class="sws" id="eColor"></div></div>
@@ -564,6 +575,7 @@ function paintEditor(){
   $('#eMode').innerHTML=chip('e-mode','all','Every day',F.dm==='all')+chip('e-mode','week','Weekdays',F.dm==='week')+chip('e-mode','some','Pick days',F.dm==='some');
   const ws=Number(S.settings.weekStart)||0,dd=$('#eDays');dd.hidden=F.dm!=='some';
   dd.innerHTML=[0,1,2,3,4,5,6].map(i=>(i+ws)%7).map(i=>chip('e-day',i,DL[i],F.days.includes(i),`aria-label="${DOW[i]}"`)).join('');
+  if($('#eStart'))$('#eStart').innerHTML=chip('e-start',START,'1 January',F.start===START)+chip('e-start','now','Now',F.start!==START);
   $('#eKind').innerHTML=chip('e-kind','check','Done or not',F.kind==='check')+chip('e-kind','count','Count to a goal',F.kind==='count');
   $('#eCount').hidden=F.kind!=='count';
   const all=COLORS.includes(F.color)?COLORS:[F.color,...COLORS.slice(1)];
@@ -574,7 +586,7 @@ function saveEditor(){
   const name=$('#eName').value.trim(),bad=m=>{$('#eErr').textContent=m;$('#pn').scrollTop=0};
   if(!name){bad('Give your habit a name.');$('#eName').focus();return}
   if(!F.days.length){bad('Pick at least one day.');return}
-  const data={name,kind:F.kind,target:Math.max(1,Math.round(+$('#eTarget').value||1)),unit:$('#eUnit').value.trim().slice(0,20),step:Math.max(1,Math.round(+$('#eStep').value||1)),days:F.days.slice().sort(),part:F.part,color:F.color,note:$('#eNote').value.trim().slice(0,300)};
+  const data={name,kind:F.kind,target:Math.max(1,Math.round(+$('#eTarget').value||1)),unit:$('#eUnit').value.trim().slice(0,20),step:Math.max(1,Math.round(+$('#eStep').value||1)),days:F.days.slice().sort(),part:F.part,color:F.color,note:$('#eNote').value.trim().slice(0,300),start:F.start};
   if(F.id&&S.habits[F.id]){
     const h=S.habits[F.id];Object.assign(h,data,{mt:Date.now()});patch(h);closeSheet();render();toast('Changes saved');
   }else{createHabit(data);closeSheet();if(view!=='today'||sel){sel=null;setView('today')}toast(`${name} added`)}
@@ -649,7 +661,7 @@ document.addEventListener('click',e=>{
     case 'new':openEditor();break;
     case 'settings':openSettings();break;
     case 'pick':{const i=+b.dataset.v;picks.has(i)?picks.delete(i):picks.add(i);renderToday();$(`[data-act=pick][data-v="${i}"]`).focus();break}
-    case 'picked':{const l=[...picks].sort((x,y)=>x-y);picks.clear();for(const i of l){const p=PRESETS[i];createHabit({...p,days:p.days||ALL})}if(l.length)toast('Tap a circle to tick a habit off.');break}
+    case 'picked':{const l=[...picks].sort((x,y)=>x-y);picks.clear();for(const i of l){const p=PRESETS[i];createHabit({...p,days:p.days||ALL,start:key(today())<START?START:''})}if(l.length)toast(key(today())<START?'All set for 1 January.':'Tap a circle to tick a habit off.');break}
     case 'close':if(sheet==='settings')saveSettings();closeSheet();break;
     case 'undo':{const f=undoFn;undoFn=null;$('#toast').classList.remove('on');f&&f();break}
     case 'e-kind':F.kind=b.dataset.v;paintEditor();break;
@@ -657,6 +669,7 @@ document.addEventListener('click',e=>{
     case 'e-day':{const v=+b.dataset.v;F.days=F.days.includes(v)?F.days.filter(x=>x!==v):[...F.days,v];paintEditor();break}
     case 'e-color':F.color=b.dataset.v;paintEditor();break;
     case 'e-preset':{const p=PRESETS[+b.dataset.i];Object.assign(F,{kind:p.kind,days:(p.days||ALL).slice(),part:p.part,color:p.color});F.dm=dayMode(F.days);$('#eErr').textContent='';fillEditor({target:8,step:1,...p});break}
+    case 'e-start':F.start=b.dataset.v==='now'?'':b.dataset.v;paintEditor();break;
     case 'e-more':{const l=[...$('#pn').querySelectorAll('.idea[hidden]')];l.forEach(x=>x.hidden=false);b.remove();l[0]&&l[0].focus();break}
     case 'install':install();break;
     case 'r-on':setTimes([20,22]);break;
@@ -737,6 +750,9 @@ const remindOn=()=>R.times.length>0&&canPush()&&Notification.permission==='grant
 /* Bedtime habits can't be ticked in the evening, so the reminder doesn't wait for them. */
 const late=h=>h.part==='night'||/^sleep\b/i.test(h.name);
 function doneDay(){const t=today(),k=key(t),hs=active().filter(h=>onDay(h,t)&&!isSkip(h,k)&&!late(h));return hs.length&&hs.every(h=>isDone(h,k))?k:null}
+/* If nothing has started yet, the day the first habit starts: no reminders before it. */
+function fromDay(){const k=key(today()),s=active().map(startKey).sort();return s.length&&s[0]>k?s[0]:null}
+const sentNow=()=>key(today())+'|'+(doneDay()||'')+'|'+(fromDay()||'now');
 async function worker(){
   const g=await navigator.serviceWorker.register('sw.js'),w=g.installing||g.waiting;
   if(w&&w.state!=='activated')await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')ok()};w.addEventListener('statechange',f);setTimeout(ok,8000);f()});
@@ -750,10 +766,10 @@ async function pushSub(g){
 }
 /* Tells the server which times to use and whether today is filled in. Habit names never leave the phone here. */
 async function tellServer(times,test){
-  const g=await worker(),sub=(await pushSub(g)).toJSON(),done=doneDay();
-  const r=await fetch('/api/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub,times,done,test:!!test})});
+  const g=await worker(),sub=(await pushSub(g)).toJSON(),done=doneDay(),mark=sentNow();
+  const r=await fetch('/api/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub,times,done,from:fromDay(),test:!!test})});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  R.times=times;R.sent=key(today())+'|'+(done||'')+'|'+sub.endpoint.slice(-24);saveR();
+  R.times=times;R.sent=mark;saveR();
 }
 let remindBusy=false;
 async function setTimes(times){
@@ -775,13 +791,13 @@ let remindT=null;
 function remindTick(){
   if(!remindOn())return;
   clearTimeout(remindT);remindT=setTimeout(()=>{
-    const p=R.sent.split('|');if(p[0]===key(today())?p[1]===(doneDay()||''):!doneDay()&&!p[1]&&Date.now()-Date.parse(p[0])<3*864e5)return;
+    const p=R.sent.split('|');if(R.sent===sentNow()||(p[0]!==key(today())&&!doneDay()&&!p[1]&&p[2]===(fromDay()||'now')&&Date.now()-Date.parse(p[0])<3*864e5))return;
     tellServer(R.times).catch(()=>{});
   },1500);
 }
 const HERE=(()=>{try{return new Date().getTimezoneOffset()===-330?'':' India time'}catch(e){return ''}})();
 function remindCard(){return canPush()&&!R.times.length&&!R.hide&&!sel&&Notification.permission!=='denied'
-  ?`<div class="ask"><p><b>Reminder at 8 pm?</b><span class="meta">And at 10 pm${HERE}, only if today isn't filled in.</span></p><button class="btn" data-act="r-on" ${remindBusy?'disabled':''}>Turn on</button><button class="ib" data-act="r-hide" aria-label="Not now">${I.x}</button></div>`:''}
+  ?`<div class="ask"><p><b>Reminder at 8 pm?</b><span class="meta">${fromDay()?`From ${fmt(parse(fromDay()),{day:'numeric',month:'long'})}. `:''}And at 10 pm${HERE}, only if the day isn't filled in.</span></p><button class="btn" data-act="r-on" ${remindBusy?'disabled':''}>Turn on</button><button class="ib" data-act="r-hide" aria-label="Not now">${I.x}</button></div>`:''}
 function paintRemind(){
   const el=$('#sRem');if(!el)return;
   const on=remindOn(),t=on?R.times:[],denied=canPush()&&Notification.permission==='denied';
@@ -811,9 +827,17 @@ function starter(){
   let ord=Math.max(0,...Object.values(S.habits).map(h=>h.order)),n=0;
   for(const p of set){
     if(S.habits[p.id]||(S.deleted&&S.deleted[p.id])||used.has(p.name.toLowerCase())||(S.wiped||0)>=STARTER_AT)continue;
-    S.habits[p.id]=norm({...p,days:ALL,mt:STARTER_AT,created:key(today()),order:++ord,log:{}},p.id);n++;
+    S.habits[p.id]=norm({...p,start:START,days:ALL,mt:STARTER_AT,created:key(today()),order:++ord,log:{}},p.id);n++;
   }
   if(n){write();setTimeout(()=>toast(`${plural(n,'new habit')} added`),600)}
+}
+
+/* Moves the starter habits to the 1 January start, once per device. */
+function newStart(){
+  const K='myhabits.start1';
+  try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
+  let n=0;for(const p of PRESETS.slice(0,STARTER)){const h=S.habits[p.id];if(h&&!h.start){h.start=START;h.mt=Math.max(h.mt,START_AT);n++}}
+  if(n)write();
 }
 
 /* ---------- sync ---------- */
@@ -902,7 +926,7 @@ setInterval(()=>{if(!document.hidden&&syncKey)syncNow()},60000);
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};S.wiped=+j.wiped||0;for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
 if(location.hash==='#progress')setView('prog');
 window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
-loadLocal();starter();loaded=true;
+loadLocal();starter();newStart();loaded=true;
 setSync('',syncKey?'Syncing…':'Saved on this device');
 render();
 if(standalone())setInstalled(true);

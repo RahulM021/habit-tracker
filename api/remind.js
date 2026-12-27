@@ -26,7 +26,8 @@ export async function POST(request) {
     }
     const old = await readSub(path);
     const done = /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : null;
-    await saveSub(path, { sub, times, done, last: old?.last || null });
+    const from = /^\d{4}-\d\d-\d\d$/.test(b.from) ? b.from : null;
+    await saveSub(path, { sub, times, done, from, last: old?.last || null });
     return json({ ok: true, on: true });
   } catch (e) { console.error('remind failed', e?.statusCode || '', e?.message || e); return json({ error: 'Could not save' }, 500); }
 }
