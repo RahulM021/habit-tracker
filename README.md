@@ -11,6 +11,8 @@ A simple personal habit tracker. One HTML file, no build step, no accounts.
 - Progress page: a month of dots for all habits or just one, or a whole year (like a GitHub contribution graph)
 - Optional sync between phone and laptop with a private sync code
 - Count habits too, like "8 glasses of water"
+- An **Install** button at the top puts it on your home screen
+- Habit ideas to add with one tap
 - Works offline and installs on your phone's home screen
 
 ## Sync between phone and laptop
@@ -29,7 +31,7 @@ Without sync, your data stays in that browser only. **Settings → Copy backup**
 Live at **https://habit-tracker-ten-psi-64.vercel.app** (hosted on Vercel; every push to `main` redeploys it).
 
 Open that link on your phone, then:
-- **Android (Chrome):** menu ⋮ → **Add to Home screen** (or **Install app**).
+- **Android (Chrome):** tap **Install** at the top. If nothing pops up, use the menu ⋮ → **Add to Home screen**.
 - **iPhone (Safari):** Share button → **Add to Home Screen**.
 
 It then opens full-screen like a normal app, even without internet.

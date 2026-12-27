@@ -57,7 +57,9 @@ button:disabled{cursor:default}
 .ring span{color:var(--mut);font-size:17px;margin-top:4px}
 .ring.party circle{animation:pt .5s ease both;animation-delay:calc(var(--i)*18ms)}
 @keyframes pt{45%{transform:scale(1.75)}}
-#bk{min-height:46px;padding:0 18px;font-size:16px}
+#bk,#inst{min-height:46px;padding:0 18px;font-size:16px;flex:none}
+#inst{padding:0 17px 0 13px;gap:6px}
+.how{margin:8px 0 0;padding-left:22px;font-size:17px;display:grid;gap:8px}
 #list{margin-top:16px;display:grid;gap:9px;align-content:start}
 .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;background:var(--card);border-radius:24px}
 .info{border:0;background:none;text-align:left;padding:12px 4px 12px 18px;min-height:74px;border-radius:24px}
@@ -91,6 +93,9 @@ button:disabled{cursor:default}
 .pre b{display:block;font-weight:600;font-size:17px}
 .pre [aria-pressed=true]{background:var(--up)}.pre [aria-pressed=true] i{background:var(--c);color:var(--bg)}
 .rowb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+
+.empty .rowb{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -18px;padding:14px 18px;background:linear-gradient(transparent,var(--bg) 30%)}
+@media(min-width:860px){.empty .rowb{bottom:0;margin:0;padding:22px 0}}
 
 /* progress */
 .ph{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;align-items:center;margin-top:8px}
@@ -151,6 +156,7 @@ textarea{min-height:84px;resize:vertical;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .pn .pill{background:var(--up);color:var(--ink);padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .pn .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pn .idea{white-space:normal;text-align:left;line-height:1.2;padding-top:6px;padding-bottom:6px}.idea i{flex:none}
 .pill i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
@@ -205,7 +211,7 @@ summary svg{transition:transform .2s}details[open] summary svg{transform:rotate(
 </style>
 </head>
 <body>
-<header class="wrap top"><p id="sub"></p><span id="sync" data-s=""></span><button class="btn ghost" id="bk" data-act="back" hidden>Back to today</button><button class="ib" data-act="settings" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg><i class="bad" id="bad" hidden></i></button></header>
+<header class="wrap top"><p id="sub"></p><span id="sync" data-s=""></span><button class="btn" id="inst" data-act="install" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Install</button><button class="btn ghost" id="bk" data-act="back" hidden>Back to today</button><button class="ib" data-act="settings" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg><i class="bad" id="bad" hidden></i></button></header>
 <nav class="nav" aria-label="Main"><button class="tab" data-act="view" data-v="today" id="tToday" aria-current="page">Today</button><button class="add" data-act="new" aria-label="New habit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="tab" data-act="view" data-v="prog" id="tProg">Progress</button></nav>
 <main class="wrap">
   <section id="vToday" aria-label="Your habits"><div class="tdy" id="tdy">
@@ -237,15 +243,25 @@ const PARTS={morning:'Morning',afternoon:'Afternoon',evening:'Evening',any:'Anyt
 const COLORS=['#ff5a36','#2f7cf6','#0fa37f','#e9a400','#9b5cf0','#ec3f86','#14a3c7','#7b8a2e'];
 const ALL=[0,1,2,3,4,5,6];
 const PRESETS=[
+ /* The first five are the starter set: added once for you, and already ticked on a first run. */
+ {id:'hstart1sugar',name:'No sugar',kind:'check',part:'any',color:'#ec3f86'},
+ {id:'hstart2maida',name:'No maida',kind:'check',part:'any',color:'#e9a400'},
+ {id:'hstart3insta',name:'No Instagram',kind:'check',part:'any',color:'#9b5cf0'},
+ {id:'hstart4self',name:'Self-control',kind:'check',part:'any',color:'#14a3c7'},
+ {id:'hstart5packed',name:'No packaged food, soft drinks or ice cream',kind:'check',part:'any',color:'#ff5a36'},
+ {name:'No phone in the first hour',kind:'check',part:'morning',color:'#2f7cf6'},
+ {name:'No reels or shorts',kind:'check',part:'any',color:'#9b5cf0'},
+ {name:'Home-cooked food',kind:'check',part:'any',color:'#0fa37f'},
+ {name:'Eat a fruit',kind:'check',part:'any',color:'#ff5a36'},
+ {name:'Walk after dinner',kind:'check',part:'evening',color:'#14a3c7'},
+ {name:'Sleep by 11 pm',kind:'check',part:'evening',color:'#7b8a2e'},
  {name:'Drink water',kind:'count',target:8,step:1,unit:'glasses',part:'any',color:'#2f7cf6'},
- {name:'Read',kind:'count',target:20,step:5,unit:'pages',part:'evening',color:'#9b5cf0'},
- {name:'Meditate',kind:'check',part:'morning',color:'#14a3c7'},
  {name:'Work out',kind:'check',part:'morning',color:'#ff5a36',days:[1,3,5]},
- {name:'Walk',kind:'count',target:8000,step:1000,unit:'steps',part:'afternoon',color:'#0fa37f'},
- {name:'Journal',kind:'check',part:'evening',color:'#e9a400'},
- {name:'No sugar',kind:'check',part:'any',color:'#ec3f86'},
- {name:'Sleep by 11 pm',kind:'check',part:'evening',color:'#7b8a2e'}
+ {name:'Meditate',kind:'check',part:'morning',color:'#14a3c7'},
+ {name:'Read',kind:'count',target:20,step:5,unit:'pages',part:'evening',color:'#9b5cf0'},
+ {name:'Journal',kind:'check',part:'evening',color:'#e9a400'}
 ];
+const STARTER=5,STARTER_AT=Date.UTC(2026,11,27);
 const I={
  check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -358,7 +374,7 @@ function setView(v){
   if(loaded)render();
 }
 function renderSub(){
-  const past=view==='today'&&!!sel;$('#bk').hidden=!past;$('#sync').hidden=past;
+  const past=view==='today'&&!!sel;$('#bk').hidden=!past;$('#sync').hidden=past;$('#inst').hidden=past||!canInstall();
   const nm=String(S.settings.name||'').trim(),t=today();
   $('#sub').textContent=view==='prog'?'Progress':sel?fmt(sel,{weekday:'long',day:'numeric',month:'short'}):(nm?`Hi ${nm}, it's `:'')+fmt(t,{weekday:nm?'short':'long',day:'numeric',month:'short'});
 }
@@ -398,7 +414,7 @@ function renderToday(){
   $('#stk').hidden=!hs.length;$('.keys').hidden=!hs.length;$('#tdy').classList.toggle('none',!hs.length);
   if(!hs.length){
     sel=null;dueOrder=[];
-    el.innerHTML=`<div class="empty"><h1>Pick a few habits</h1><p>Two or three small ones work best. You can change them later.</p>
+    el.innerHTML=`<div class="empty"><h1>Pick your habits</h1><p>Tap to choose. You can change them later.</p>
       <div class="pre">${PRESETS.map((p,i)=>`<button style="--c:${tint(p.color)}" data-act="pick" data-v="${i}" aria-pressed="${picks.has(i)}"><i>${I.check}</i><span><b>${esc(p.name)}</b><span class="meta">${p.kind==='count'?p.target.toLocaleString()+' '+esc(p.unit):(p.days?'Mon, Wed, Fri':'Every day')}</span></span></button>`).join('')}</div>
       <div class="rowb"><button class="btn" data-act="picked" ${picks.size?'':'disabled'}>${picks.size?`Start with ${plural(picks.size,'habit')}`:'Start'}</button><button class="btn ghost" data-act="new">Write my own</button></div></div>`;
     return;
@@ -517,14 +533,14 @@ function move(h,by){
 
 const dayMode=d=>{const s=d.slice().sort().join('');return s==='0123456'?'all':s==='12345'?'week':'some'};
 function openEditor(h){
-  const src=h||{},used=new Set(active().map(x=>x.name.toLowerCase())),ideas=PRESETS.map((p,i)=>[p,i]).filter(([p])=>!used.has(p.name.toLowerCase()));
+  const src=h||{},used=new Set(active().map(x=>x.name.toLowerCase())),ideas=PRESETS.map((p,i)=>[p,i]).filter(([p])=>!used.has(p.name.toLowerCase())),FEW=6;
   const touch=matchMedia('(pointer:coarse)').matches,taken=active().map(x=>x.color);
   F={id:h?h.id:null,kind:src.kind||'check',days:(src.days||ALL).slice(),part:src.part||'any',color:src.color||COLORS.find(c=>!taken.includes(c))||COLORS[taken.length%COLORS.length]};
   F.dm=dayMode(F.days);
   openSheet(`<form id="ef" novalidate>${head(h?'Edit habit':'New habit')}
    <label><span class="la">What do you want to do?</span><input id="eName" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Stretch for 5 minutes" ${h||touch?'':'autofocus'}></label>
    <p class="err" id="eErr" role="alert"></p>
-   ${h||!ideas.length?'':`<div class="chips" style="margin-top:10px">${ideas.map(([p,i])=>`<button type="button" class="pill" style="--c:${tint(p.color)}" data-act="e-preset" data-i="${i}"><i></i>${esc(p.name)}</button>`).join('')}</div>`}
+   ${h||!ideas.length?'':`<div class="chips" style="margin-top:10px">${ideas.map(([p,i],n)=>`<button type="button" class="pill idea" style="--c:${tint(p.color)}" data-act="e-preset" data-i="${i}" ${n<FEW?'':'hidden'}><i></i>${esc(p.name)}</button>`).join('')}${ideas.length>FEW?'<button type="button" class="pill" data-act="e-more">More ideas</button>':''}</div>`}
    <div class="f"><span class="la">Which days?</span><div class="chips" id="eMode"></div><div class="g7" id="eDays"></div></div>
    <div class="f"><span class="la">How do you tick it off?</span><div class="chips" id="eKind"></div></div>
    <div id="eCount" class="g3 f"><label><span class="la">Daily goal</span><input id="eTarget" type="number" min="1" inputmode="numeric"></label><label><span class="la">Unit</span><input id="eUnit" maxlength="20" placeholder="glasses"></label><label><span class="la">Each tap adds</span><input id="eStep" type="number" min="1" inputmode="numeric"></label></div>
@@ -560,7 +576,7 @@ function saveEditor(){
   }else{createHabit(data);closeSheet();if(view!=='today'||sel){sel=null;setView('today')}toast(`${name} added`)}
 }
 function createHabit(data){
-  const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const id=data.id&&!S.habits[data.id]?data.id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const ord=Math.max(0,...Object.values(S.habits).map(h=>h.order))+1;
   const h=norm({...data,mt:Date.now(),created:key(today()),archived:false,order:ord,log:{}},id);
   S.habits[id]=h;putHabit(h);render();return h;
@@ -570,6 +586,7 @@ function openSettings(){
   openSheet(`<div>${head('Settings')}
    <label><span class="la">Your first name</span><input id="sName" maxlength="30" autocomplete="given-name"></label>
    <div class="f"><span class="la">Calendars start on</span><div class="chips" id="sWeek"></div></div>
+   ${standalone()?'':`<div class="sec"><h3>Install the app</h3><p class="meta">Puts it on your home screen. It opens full screen and works without internet.</p><div class="rowb"><button class="btn ghost" data-act="install">Install</button></div></div>`}
    <div class="sec"><h3>Sync phone and laptop</h3><div id="sSync"></div></div>
    <div class="sec"><h3>Backup</h3><p class="meta">Copies all your habits and history as text, to paste somewhere safe.</p>
    <div class="rowb"><button class="btn ghost" data-act="s-copy">Copy backup</button></div>
@@ -635,6 +652,8 @@ document.addEventListener('click',e=>{
     case 'e-day':{const v=+b.dataset.v;F.days=F.days.includes(v)?F.days.filter(x=>x!==v):[...F.days,v];paintEditor();break}
     case 'e-color':F.color=b.dataset.v;paintEditor();break;
     case 'e-preset':{const p=PRESETS[+b.dataset.i];Object.assign(F,{kind:p.kind,days:(p.days||ALL).slice(),part:p.part,color:p.color});F.dm=dayMode(F.days);$('#eErr').textContent='';fillEditor({target:8,step:1,...p});break}
+    case 'e-more':{const l=[...$('#pn').querySelectorAll('.idea[hidden]')];l.forEach(x=>x.hidden=false);b.remove();l[0]&&l[0].focus();break}
+    case 'install':install();break;
     case 'd-edit':if(h){const x=h;closeSheet();openEditor(x)}break;
     case 'd-up':h&&move(h,-1);break;
     case 'd-down':h&&move(h,1);break;
@@ -677,6 +696,43 @@ document.addEventListener('keydown',e=>{
 let lastDay=key(today());
 const newDay=()=>{if(!document.hidden&&key(today())!==lastDay){lastDay=key(today());render()}};
 document.addEventListener('visibilitychange',newDay);setInterval(newDay,30000);
+
+/* ---------- install ---------- */
+let askInstall=null;
+const IK='myhabits.installed';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const wasInstalled=()=>{try{return localStorage.getItem(IK)==='1'}catch(e){return false}};
+const setInstalled=v=>{try{v?localStorage.setItem(IK,'1'):localStorage.removeItem(IK)}catch(e){}};
+/* The button shows when the browser offers an install, or on a phone where it has to be done from the menu. */
+function canInstall(){return !standalone()&&(!!askInstall||(matchMedia('(pointer:coarse)').matches&&!wasInstalled()))}
+async function install(){
+  if(askInstall){const p=askInstall;askInstall=null;if(sheet)closeSheet();try{p.prompt();const c=await p.userChoice;if(c&&c.outcome==='accepted')setInstalled(true)}catch(e){}renderSub();return}
+  if(sheet==='settings')saveSettings();
+  if(sheet)closeSheet();
+  const li=isIOS()?['Open this page in Safari.','Tap the Share button.','Tap <b>Add to Home Screen</b>, then <b>Add</b>.']
+    :matchMedia('(pointer:coarse)').matches?['Open this page in Chrome.','Tap the <b>⋮</b> menu at the top right.','Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.']
+    :['Open this page in Chrome or Edge.','Click the install icon at the right end of the address bar.','Click <b>Install</b>.'];
+  openSheet(`<div>${head('Install the app')}<ol class="how">${li.map(x=>`<li>${x}</li>`).join('')}</ol><p class="meta" style="margin-top:14px">Already installed? Open it from your home screen or app list.</p><div class="acts"><button class="btn" data-act="close">Got it</button></div></div>`,'install');
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;setInstalled(false);renderSub()});
+addEventListener('appinstalled',()=>{askInstall=null;setInstalled(true);renderSub();toast('Installed. Open it from your home screen.')});
+
+/* ---------- starter habits ---------- */
+/* Runs once per device. The ids and the change time are fixed, so two synced devices
+   never get doubles, and a starter habit you delete or edit stays that way. */
+function starter(){
+  const K='myhabits.starter1';
+  try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
+  const hs=active(),set=PRESETS.slice(0,STARTER);
+  if(!hs.length){if(!syncKey&&!Object.keys(S.habits).length)set.forEach((p,i)=>picks.add(i));return}
+  const used=new Set(hs.map(h=>h.name.trim().toLowerCase()));let ord=Math.max(0,...Object.values(S.habits).map(h=>h.order)),n=0;
+  for(const p of set){
+    if(S.habits[p.id]||(S.deleted&&S.deleted[p.id])||used.has(p.name.toLowerCase())||(S.wiped||0)>=STARTER_AT)continue;
+    S.habits[p.id]=norm({...p,days:ALL,mt:STARTER_AT,created:key(today()),order:++ord,log:{}},p.id);n++;
+  }
+  if(n){write();setTimeout(()=>toast(`${plural(n,'new habit')} added`),600)}
+}
 
 /* ---------- sync ---------- */
 function mergeState(a,b){
@@ -764,9 +820,10 @@ setInterval(()=>{if(!document.hidden&&syncKey)syncNow()},60000);
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.habits){S.settings={...S.settings,...(j.settings||{})};S.deleted=j.deleted&&typeof j.deleted==='object'?j.deleted:{};S.wiped=+j.wiped||0;for(const id in j.habits)S.habits[id]=norm(j.habits[id],id)}}catch(e){}}
 if(location.hash==='#progress')setView('prog');
 window.addEventListener('hashchange',()=>setView(location.hash==='#progress'?'prog':'today'));
-loadLocal();loaded=true;
+loadLocal();starter();loaded=true;
 setSync('',syncKey?'Syncing…':'Saved on this device');
 render();
+if(standalone())setInstalled(true);
 if(syncKey)syncNow();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
