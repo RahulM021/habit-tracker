@@ -79,6 +79,9 @@ button:disabled{cursor:default}
 .tk:active .k{transform:scale(.88)}
 .hit{animation:hit .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes hit{from{transform:scale(.55)}}
+.ask{background:var(--up);border-radius:24px;padding:13px 13px 13px 18px;display:flex;align-items:center;gap:8px}
+.ask p{flex:1;line-height:1.25}.ask b{display:block;font-size:17px;margin-bottom:2px}.ask .meta{display:block}
+.ask .btn{flex:none;padding:0 17px}.ask .ib{background:none;width:36px;margin-right:-6px}.ask .ghost{background:var(--dim)}
 .lab{color:var(--mut);margin:10px 0 0 18px;font-weight:600}
 .keys{display:none;color:var(--mut);font-size:15px;margin-top:22px}
 
@@ -239,29 +242,30 @@ const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const fmt=(d,o)=>d.toLocaleDateString(undefined,o);
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DL=['S','M','T','W','T','F','S'];
-const PARTS={morning:'Morning',afternoon:'Afternoon',evening:'Evening',any:'Anytime'};
+const PARTS={morning:'Morning',afternoon:'Afternoon',evening:'Evening',night:'Night',any:'Anytime'};
 const COLORS=['#ff5a36','#2f7cf6','#0fa37f','#e9a400','#9b5cf0','#ec3f86','#14a3c7','#7b8a2e'];
 const ALL=[0,1,2,3,4,5,6];
 const PRESETS=[
- /* The first five are the starter set: added once for you, and already ticked on a first run. */
+ /* The first eight are the starter set: added once for you, and already ticked on a first run. */
  {id:'hstart1sugar',name:'No sugar',kind:'check',part:'any',color:'#ec3f86'},
  {id:'hstart2maida',name:'No maida',kind:'check',part:'any',color:'#e9a400'},
  {id:'hstart3insta',name:'No Instagram',kind:'check',part:'any',color:'#9b5cf0'},
  {id:'hstart4self',name:'Self-control',kind:'check',part:'any',color:'#14a3c7'},
  {id:'hstart5packed',name:'No packaged food, soft drinks or ice cream',kind:'check',part:'any',color:'#ff5a36'},
+ {id:'hstart6protein',name:'Protein drink',kind:'check',part:'any',color:'#2f7cf6'},
+ {id:'hstart7walk',name:'Walk after dinner',kind:'check',part:'evening',color:'#0fa37f'},
+ {id:'hstart8sleep',name:'Sleep at 11 pm',kind:'check',part:'night',color:'#7b8a2e'},
  {name:'No phone in the first hour',kind:'check',part:'morning',color:'#2f7cf6'},
  {name:'No reels or shorts',kind:'check',part:'any',color:'#9b5cf0'},
  {name:'Home-cooked food',kind:'check',part:'any',color:'#0fa37f'},
  {name:'Eat a fruit',kind:'check',part:'any',color:'#ff5a36'},
- {name:'Walk after dinner',kind:'check',part:'evening',color:'#14a3c7'},
- {name:'Sleep by 11 pm',kind:'check',part:'evening',color:'#7b8a2e'},
  {name:'Drink water',kind:'count',target:8,step:1,unit:'glasses',part:'any',color:'#2f7cf6'},
  {name:'Work out',kind:'check',part:'morning',color:'#ff5a36',days:[1,3,5]},
  {name:'Meditate',kind:'check',part:'morning',color:'#14a3c7'},
  {name:'Read',kind:'count',target:20,step:5,unit:'pages',part:'evening',color:'#9b5cf0'},
  {name:'Journal',kind:'check',part:'evening',color:'#e9a400'}
 ];
-const STARTER=5,STARTER_AT=Date.UTC(2026,11,27);
+const STARTER=8,STARTER_AT=Date.UTC(2026,11,27);
 const I={
  check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -327,7 +331,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 /* ---------- saving ---------- */
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function write(){saveLocal();scheduleSync()}
+function write(){saveLocal();scheduleSync();remindTick()}
 const putHabit=()=>write();
 const patch=()=>write();
 
@@ -423,7 +427,7 @@ function renderToday(){
   dueOrder=[...due,...rest];
   renderRing(d,due);
   $('#dnext').disabled=!sel;
-  el.innerHTML=due.map(h=>rowHtml(h,d)).join('')+(rest.length?`<p class="lab">Not due ${sel?'that day':'today'}</p>`+rest.map(h=>rowHtml(h,d,1)).join(''):'');
+  el.innerHTML=bedCard()+remindCard()+due.map(h=>rowHtml(h,d)).join('')+(rest.length?`<p class="lab">Not due ${sel?'that day':'today'}</p>`+rest.map(h=>rowHtml(h,d,1)).join(''):'');
 }
 
 /* ---------- progress ---------- */
@@ -587,13 +591,14 @@ function openSettings(){
    <label><span class="la">Your first name</span><input id="sName" maxlength="30" autocomplete="given-name"></label>
    <div class="f"><span class="la">Calendars start on</span><div class="chips" id="sWeek"></div></div>
    ${standalone()?'':`<div class="sec"><h3>Install the app</h3><p class="meta">Puts it on your home screen. It opens full screen and works without internet.</p><div class="rowb"><button class="btn ghost" data-act="install">Install</button></div></div>`}
+   <div class="sec"><h3>Evening reminder</h3><div id="sRem"></div></div>
    <div class="sec"><h3>Sync phone and laptop</h3><div id="sSync"></div></div>
    <div class="sec"><h3>Backup</h3><p class="meta">Copies all your habits and history as text, to paste somewhere safe.</p>
    <div class="rowb"><button class="btn ghost" data-act="s-copy">Copy backup</button></div>
    <details id="sRes" style="margin-top:6px"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Restore from a backup</summary><textarea id="sImp" aria-label="Backup text" placeholder="Paste a backup here"></textarea><p class="err" id="sErr" role="alert"></p><div class="rowb"><button class="btn ghost" data-act="s-restore">Restore</button></div></details></div>
    <div class="sec"><button class="btn txt" style="padding:0" data-act="wipe">Delete all data</button><div id="sWipe"></div></div>
    <div class="acts"><button class="btn" data-act="s-save">Done</button></div></div>`,'settings');
-  $('#sName').value=S.settings.name||'';paintWeek();paintSync();
+  $('#sName').value=S.settings.name||'';paintWeek();paintSync();paintRemind();
 }
 function paintSync(){
   const el=$('#sSync');if(!el)return;
@@ -654,6 +659,10 @@ document.addEventListener('click',e=>{
     case 'e-preset':{const p=PRESETS[+b.dataset.i];Object.assign(F,{kind:p.kind,days:(p.days||ALL).slice(),part:p.part,color:p.color});F.dm=dayMode(F.days);$('#eErr').textContent='';fillEditor({target:8,step:1,...p});break}
     case 'e-more':{const l=[...$('#pn').querySelectorAll('.idea[hidden]')];l.forEach(x=>x.hidden=false);b.remove();l[0]&&l[0].focus();break}
     case 'install':install();break;
+    case 'r-on':setTimes([20,22]);break;
+    case 'r-hide':R.hide=true;saveR();render();toast('You can turn it on later in Settings.');break;
+    case 'r-time':{const v=+b.dataset.v,t=remindOn()?R.times:[];setTimes(t.includes(v)?t.filter(x=>x!==v):[...t,v].sort());break}
+    case 'bed-no':noBed.add(id+b.dataset.k);try{localStorage.setItem('myhabits.bed',JSON.stringify([...noBed].slice(-20)))}catch(_){}render();break;
     case 'd-edit':if(h){const x=h;closeSheet();openEditor(x)}break;
     case 'd-up':h&&move(h,-1);break;
     case 'd-down':h&&move(h,1);break;
@@ -718,15 +727,88 @@ async function install(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;setInstalled(false);renderSub()});
 addEventListener('appinstalled',()=>{askInstall=null;setInstalled(true);renderSub();toast('Installed. Open it from your home screen.')});
 
+/* ---------- evening reminder ---------- */
+const RK='myhabits.remind';
+let R={times:[],hide:false,sent:''};
+try{const j=JSON.parse(localStorage.getItem(RK)||'null');if(j)R={times:[20,22].filter(t=>(j.times||[]).includes(t)),hide:!!j.hide,sent:String(j.sent||'')}}catch(e){}
+const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify(R))}catch(e){}};
+const canPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const remindOn=()=>R.times.length>0&&canPush()&&Notification.permission==='granted';
+/* Bedtime habits can't be ticked in the evening, so the reminder doesn't wait for them. */
+const late=h=>h.part==='night'||/^sleep\b/i.test(h.name);
+function doneDay(){const t=today(),k=key(t),hs=active().filter(h=>onDay(h,t)&&!isSkip(h,k)&&!late(h));return hs.length&&hs.every(h=>isDone(h,k))?k:null}
+async function worker(){
+  const g=await navigator.serviceWorker.register('sw.js'),w=g.installing||g.waiting;
+  if(w&&w.state!=='activated')await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant')ok()};w.addEventListener('statechange',f);setTimeout(ok,8000);f()});
+  return navigator.serviceWorker.ready;
+}
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushSub(g){
+  const have=await g.pushManager.getSubscription();if(have)return have;
+  const r=await fetch('/api/remind',{cache:'no-store'});if(!r.ok)throw new Error('key');
+  return g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64((await r.json()).key)});
+}
+/* Tells the server which times to use and whether today is filled in. Habit names never leave the phone here. */
+async function tellServer(times,test){
+  const g=await worker(),sub=(await pushSub(g)).toJSON(),done=doneDay();
+  const r=await fetch('/api/remind',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub,times,done,test:!!test})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  R.times=times;R.sent=key(today())+'|'+(done||'')+'|'+sub.endpoint.slice(-24);saveR();
+}
+let remindBusy=false;
+async function setTimes(times){
+  if(remindBusy)return;
+  if(!canPush()){toast(isIOS()?'On iPhone, install the app first, then turn this on.':"This browser can't show reminders. Open the app in Chrome.");return}
+  const first=!remindOn();remindBusy=true;paintRemind();
+  try{
+    if(times.length){
+      const p=await Notification.requestPermission();
+      if(p!=='granted'){toast(p==='denied'?'Notifications are blocked. Allow them for this app in your phone settings.':'Allow notifications to get reminders.');return}
+    }
+    await tellServer(times,first&&times.length>0);
+    toast(times.length?(first?'Reminder is on. A test one is on its way.':'Reminder times saved'):'Reminder is off');
+  }catch(e){toast(navigator.onLine===false?"You're offline. Try again when you're connected.":"Couldn't set the reminder. Try again in a minute.")}
+  finally{remindBusy=false;paintRemind();render()}
+}
+/* Keeps the server's idea of "today is filled in" up to date, only when it changes. */
+let remindT=null;
+function remindTick(){
+  if(!remindOn())return;
+  clearTimeout(remindT);remindT=setTimeout(()=>{
+    const p=R.sent.split('|');if(p[0]===key(today())?p[1]===(doneDay()||''):!doneDay()&&!p[1]&&Date.now()-Date.parse(p[0])<3*864e5)return;
+    tellServer(R.times).catch(()=>{});
+  },1500);
+}
+const HERE=(()=>{try{return new Date().getTimezoneOffset()===-330?'':' India time'}catch(e){return ''}})();
+function remindCard(){return canPush()&&!R.times.length&&!R.hide&&!sel&&Notification.permission!=='denied'
+  ?`<div class="ask"><p><b>Reminder at 8 pm?</b><span class="meta">And at 10 pm${HERE}, only if today isn't filled in.</span></p><button class="btn" data-act="r-on" ${remindBusy?'disabled':''}>Turn on</button><button class="ib" data-act="r-hide" aria-label="Not now">${I.x}</button></div>`:''}
+function paintRemind(){
+  const el=$('#sRem');if(!el)return;
+  const on=remindOn(),t=on?R.times:[],denied=canPush()&&Notification.permission==='denied';
+  el.innerHTML=`<p class="meta">${denied?'Notifications are blocked. Allow them for this app in your phone settings, then come back.':`A notification to fill in your day. You won't get one if today is already done.`}</p>
+   <div class="chips" style="margin-top:10px">${[[20,'8 pm'],[22,'10 pm']].map(([h,l])=>`<button class="pill" data-act="r-time" data-v="${h}" aria-pressed="${t.includes(h)}" ${remindBusy||denied?'disabled':''}>${l}${HERE}</button>`).join('')}</div>`;
+}
+/* In the morning, ask about last night's bedtime. */
+function bedCard(){
+  if(sel||new Date().getHours()>=14)return '';
+  const y=add(today(),-1),k=key(y);
+  return active().filter(h=>late(h)&&onDay(h,y)&&!isDone(h,k)&&!noBed.has(h.id+k)).map(h=>`<div class="ask" data-id="${esc(h.id)}"><p><b>${esc(h.name)}</b><span class="meta">Did you do it last night?</span></p><button class="btn" data-act="dot" data-k="${k}">Yes</button><button class="btn ghost" data-act="bed-no" data-k="${k}">No</button></div>`).join('');
+}
+const noBed=new Set();try{for(const x of JSON.parse(localStorage.getItem('myhabits.bed')||'[]'))noBed.add(x)}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='open-today'){sel=null;if(sheet){if(sheet==='settings')saveSettings();closeSheet()}setView('today');scrollTo(0,0)}});
+
 /* ---------- starter habits ---------- */
 /* Runs once per device. The ids and the change time are fixed, so two synced devices
    never get doubles, and a starter habit you delete or edit stays that way. */
 function starter(){
-  const K='myhabits.starter1';
-  try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}
-  const hs=active(),set=PRESETS.slice(0,STARTER);
-  if(!hs.length){if(!syncKey&&!Object.keys(S.habits).length)set.forEach((p,i)=>picks.add(i));return}
-  const used=new Set(hs.map(h=>h.name.trim().toLowerCase()));let ord=Math.max(0,...Object.values(S.habits).map(h=>h.order)),n=0;
+  const hs=active();
+  if(!hs.length){if(!syncKey&&!Object.keys(S.habits).length)for(let i=0;i<STARTER;i++)picks.add(i)}
+  /* Two batches: habits 1-5 came first, 6-8 later. Each is added once. */
+  let set=[];
+  try{for(const[k,a,z]of[['myhabits.starter1',0,5],['myhabits.starter2',5,8]])if(!localStorage.getItem(k)){localStorage.setItem(k,'1');set.push(...PRESETS.slice(a,z))}}catch(e){return}
+  if(!hs.length)return;
+  const used=new Set(hs.map(h=>h.name.trim().toLowerCase()));if(used.has('sleep by 11 pm'))used.add('sleep at 11 pm');
+  let ord=Math.max(0,...Object.values(S.habits).map(h=>h.order)),n=0;
   for(const p of set){
     if(S.habits[p.id]||(S.deleted&&S.deleted[p.id])||used.has(p.name.toLowerCase())||(S.wiped||0)>=STARTER_AT)continue;
     S.habits[p.id]=norm({...p,days:ALL,mt:STARTER_AT,created:key(today()),order:++ord,log:{}},p.id);n++;
@@ -825,6 +907,7 @@ setSync('',syncKey?'Syncing…':'Saved on this device');
 render();
 if(standalone())setInstalled(true);
 if(syncKey)syncNow();
+remindTick();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>

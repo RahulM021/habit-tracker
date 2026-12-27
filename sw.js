@@ -1,6 +1,6 @@
 // Lets the app open with no internet connection.
 // Bump VERSION whenever you change index.html so phones pick up the new copy.
-const VERSION = 'habits-v11';
+const VERSION = 'habits-v12';
 const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './fonts/urbanist.woff2'];
 
 self.addEventListener('install', e => {
@@ -13,6 +13,23 @@ self.addEventListener('activate', e => {
       .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+// Evening reminder. It never names your habits, so it's safe on a lock screen.
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(m.title || 'How did today go?', {
+    body: m.body || 'Tap to tick off what you did.',
+    icon: './icons/icon-192.png', badge: './icons/badge.png', tag: 'evening', renotify: true
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) if ('focus' in w) { w.postMessage('open-today'); return w.focus(); }
+    return self.clients.openWindow('./');
+  }));
 });
 
 // Network first (so updates show up), cached copy when offline.

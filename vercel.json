@@ -1,6 +1,14 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
-  ]
+  ],
+  "functions": {
+    "api/nightly.js": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+  },
+  "schedules": {
+    "reminder-8pm": { "schedule": "0 20 * * *", "timezone": "Asia/Kolkata", "function": "api/nightly" },
+    "reminder-10pm": { "schedule": "0 22 * * *", "timezone": "Asia/Kolkata", "function": "api/nightly" }
+  }
 }

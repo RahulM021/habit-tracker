@@ -39,7 +39,9 @@ export async function POST(request) {
   for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const cur = await read(pathname);
-      const merged = mergeState(cleanState(cur.data), incoming);
+      const stored = cleanState(cur.data), merged = mergeState(stored, incoming);
+      // Nothing new to save: skip the write.
+      if (cur.data && JSON.stringify(merged) === JSON.stringify(stored)) return json(merged);
       const opts = { access: 'private', contentType: 'application/json', addRandomSuffix: false };
       if (cur.etag) { opts.allowOverwrite = true; opts.ifMatch = cur.etag; }
       await put(pathname, JSON.stringify(merged), opts);

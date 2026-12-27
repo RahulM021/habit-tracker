@@ -13,6 +13,7 @@ A simple personal habit tracker. One HTML file, no build step, no accounts.
 - Count habits too, like "8 glasses of water"
 - An **Install** button at the top puts it on your home screen
 - Habit ideas to add with one tap
+- An evening reminder at 8 pm, and again at 10 pm if today isn't filled in (India time)
 - Works offline and installs on your phone's home screen
 
 ## Sync between phone and laptop
@@ -45,6 +46,9 @@ It then opens full-screen like a normal app, even without internet.
 | `sw.js` | Lets it open offline |
 | `api/sync.js` | Sync endpoint (Vercel Function) that saves your data in a private Vercel Blob store |
 | `api/_merge.js` | Combines changes from two devices; the newest change for each day wins |
+| `api/remind.js` | Turns evening reminders on or off for a device |
+| `api/nightly.js` | Sends the reminders. Vercel starts it at the times in `vercel.json` under `schedules` |
+| `api/_push.js` | Shared notification code. The signing keys are made on first use and kept in the private Blob store |
 | `icons/` | Home-screen icons |
 | `fonts/` | The Urbanist typeface, bundled so it works offline (SIL Open Font License) |
 
